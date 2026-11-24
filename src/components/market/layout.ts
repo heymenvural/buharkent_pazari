@@ -229,7 +229,7 @@ export function buildMarket(sellers: Seller[], offers: Offer[], products: Catalo
     });
     stalls.push(...st);
 
-    const corners = [toWorld(origin, theta, -GROUND_HALF - 4, 0), toWorld(origin, theta, GROUND_HALF + 4, -length - 2)];
+    const corners = [toWorld(origin, theta, -GROUND_HALF, -GROUND_HALF), toWorld(origin, theta, GROUND_HALF, -length - 1)];
     const box: StreetPlan["box"] = [
       Math.min(corners[0][0], corners[1][0]),
       Math.min(corners[0][1], corners[1][1]),

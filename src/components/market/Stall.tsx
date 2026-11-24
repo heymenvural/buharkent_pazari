@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import type { ThreeEvent } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { formatPrice, initials } from "@/lib/catalog";
 import Goods from "./Goods";
@@ -10,6 +10,7 @@ import { useMarket } from "./store";
 import { awningTexture, initialsTexture, priceTagTexture, signTexture, valanceTexture } from "./textures";
 
 const W = 3.2; // tezgâh genişliği
+const DETAIL_DIST = 26; // bu mesafeden (m) uzaktaki tezgâhta mallar/etiketler gizlenir
 const wood = new THREE.MeshStandardMaterial({ color: "#8a5f3a", roughness: 0.85 });
 const darkWood = new THREE.MeshStandardMaterial({ color: "#5e3f26", roughness: 0.9 });
 const post = new THREE.CylinderGeometry(0.045, 0.05, 1, 8);
@@ -96,6 +97,7 @@ export default function Stall({ s, lowDetail }: { s: StallInfo; lowDetail: boole
 
   const onOver = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
+    if (e.distance > 25) return;
     selectStall({ hovered: s.key });
     document.body.style.cursor = "pointer";
   };
@@ -107,9 +109,19 @@ export default function Stall({ s, lowDetail }: { s: StallInfo; lowDetail: boole
     e.stopPropagation();
     const st = useMarket.getState();
     if (!st.started || st.dragDistance > 8) return; // sürükleme tıklama sayılmaz
+    if (e.distance > 25) return; // görünmeyen uzak tezgâh (evlerin arkası) seçilmesin
     st.goTo(s.stand.x, s.stand.z, s.stand.yaw);
     st.set({ selected: s.key });
   };
+
+  // Uzaktaki tezgâhın ayrıntıları (mallar, etiketler, fotoğraflar) çizilmez
+  const detail = useRef<THREE.Group>(null);
+  useFrame(({ camera }) => {
+    const g = detail.current;
+    if (!g) return;
+    const near = Math.abs(camera.position.x - s.x) + Math.abs(camera.position.z - s.z) < DETAIL_DIST;
+    if (g.visible !== near) g.visible = near;
+  });
 
   return (
     <group position={[s.x, 0, s.z]} rotation={[0, s.rotY, 0]} onPointerOver={onOver} onPointerOut={onOut} onClick={onClick}>
@@ -159,6 +171,7 @@ export default function Stall({ s, lowDetail }: { s: StallInfo; lowDetail: boole
         </mesh>
       </group>
 
+      <group ref={detail}>
       {/* Üretici fotoğrafı arka perdede */}
       {s.seller && (
         <group position={[1.05, 1.75, -1.13]}>
@@ -204,10 +217,12 @@ export default function Stall({ s, lowDetail }: { s: StallInfo; lowDetail: boole
         </group>
       )}
 
-      {/* Görünmez tıklama alanı: tezgâhın her yerine dokunulabilsin */}
-      <mesh position={[0, 1.4, -0.2]}>
+      </group>
+
+      {/* Görünmez tıklama alanı: tezgâhın her yerine dokunulabilsin (çizilmez, sadece dokunmayı yakalar) */}
+      <mesh position={[0, 1.4, -0.2]} visible={false}>
         <boxGeometry args={[W + 0.4, 2.9, 2]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+        <meshBasicMaterial />
       </mesh>
     </group>
   );

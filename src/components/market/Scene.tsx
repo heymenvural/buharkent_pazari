@@ -12,7 +12,7 @@ const EYE = 1.62;
 const PITCH = -0.06;
 const WALK_SPEED = 3.4; // m/sn (tuşla)
 const TURN_SPEED = 1.7; // rad/sn
-const VIEW_DIST = 58; // bundan uzak sokaklar çizilmez (sis zaten 48 m'de kapatıyor)
+const VIEW_DIST = 40; // bundan uzak sokaklar çizilmez (sis zaten 48 m'de kapatıyor)
 
 /** Kamerayı (ziyaretçinin gözünü) hareket ettirir */
 function Walker({ plan, shadows }: { plan: MarketPlan; shadows: boolean }) {
@@ -141,7 +141,7 @@ function CullGroup({ box, children }: { box: StreetPlan["box"]; children: React.
 function StreetWithStalls({ street, low }: { street: StreetPlan; low: boolean }) {
   return (
     <CullGroup box={street.box}>
-      <SideStreet street={street} low={low} />
+      <SideStreet street={street} />
       {street.stalls.map((s: StallInfo) => (
         <Stall key={s.key} s={s} lowDetail={low} />
       ))}
@@ -159,7 +159,7 @@ export default function Scene({ plan, low, onReady }: { plan: MarketPlan; low: b
   return (
     <Canvas
       shadows={!low}
-      dpr={low ? [1, 1.5] : [1, 2]}
+      dpr={low ? [1, 1.25] : [1, 2]}
       gl={{ antialias: !low, powerPreference: "high-performance" }}
       camera={{ fov: 62, near: 0.1, far: 300 }}
       onCreated={({ gl, scene }) => {

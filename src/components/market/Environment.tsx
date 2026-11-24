@@ -3,7 +3,7 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { GROUND_HALF, HOUSE_INNER, HOUSE_X, SPACING, STALL_X, type MarketPlan, type StreetPlan } from "./layout";
+import { GROUND_HALF, HOUSE_INNER, HOUSE_X, SPACING, STALL_X, toWorld, type MarketPlan, type StreetPlan } from "./layout";
 import { archTexture, cobbleTexture, facadeTexture, skyTexture, streetSignTexture } from "./textures";
 
 const WALLS = [
@@ -88,110 +88,220 @@ function Curbs({ s0, s1, gaps }: { s0: number; s1: number; gaps: Gap[] }) {
   );
 }
 
-function Houses({ s0, s1, gaps, seed, low }: { s0: number; s1: number; gaps: Gap[]; seed: number; low: boolean }) {
-  const houses = useMemo(() => {
-    const r = rand(seed);
-    const out: { x: number; s: number; w: number; h: number; i: number; side: number }[] = [];
-    for (const side of [-1, 1] as const) {
-      let i = side === 1 ? 2 + seed : seed;
-      for (const [a, b] of segments(s0, s1, gaps, side)) {
-        let s = a;
-        while (s < b - 0.5) {
-          const w = Math.min(5 + r() * 3, b - s);
-          out.push({ side, x: side * HOUSE_X, s: s + w / 2, w, h: 5.5 + r() * 3.5, i: i++ });
-          s += w + 0.15;
-        }
+type HouseInst = { x: number; z: number; rot: number; w: number; h: number; side: number; style: number; rows: 2 | 3 };
+type TreeInst = { x: number; z: number; seed: number };
+
+const HOUSE_D = 7;
+const HOUSE_W = 6;
+
+/** Bir sokak parçasındaki evleri yerel koordinatta üretip dünyaya çevirir */
+function houseRow(out: HouseInst[], origin: [number, number], theta: number, s0: number, s1: number, gaps: Gap[], seed: number) {
+  const r = rand(seed * 7 + 3);
+  for (const side of [-1, 1] as const) {
+    let k = side === 1 ? seed + 2 : seed;
+    for (const [a, b] of segments(s0, s1, gaps, side)) {
+      let s = a;
+      while (s < b - 0.5) {
+        const w = Math.min(HOUSE_W, b - s);
+        const rows: 2 | 3 = r() < 0.45 ? 3 : 2;
+        const h = (rows === 3 ? 9.2 : 6.2) + r() * 0.8;
+        const [x, z] = toWorld(origin, theta, side * HOUSE_X, -(s + w / 2));
+        out.push({ x, z, rot: theta, w, h, side, style: k++ % WALLS.length, rows });
+        s += w + 0.15;
       }
     }
-    return out;
-  }, [s0, s1, gaps, seed]);
-
-  const textures = useMemo(
-    () =>
-      houses.map((h) => {
-        const [wall, shutter] = WALLS[h.i % WALLS.length];
-        const t = facadeTexture(wall, shutter, h.i % 4).clone();
-        t.wrapS = t.wrapT = THREE.RepeatWrapping;
-        t.repeat.set(Math.max(1, Math.round(h.w / 3)), Math.max(1, Math.round(h.h / 3.2)));
-        t.needsUpdate = true;
-        return t;
-      }),
-    [houses]
-  );
-
-  return (
-    <group>
-      {houses.map((h, k) => (
-        <group key={k} position={[h.x, 0, -h.s]}>
-          <mesh position={[0, h.h / 2, 0]} castShadow={!low} receiveShadow>
-            <boxGeometry args={[7, h.h, h.w]} />
-            <meshStandardMaterial map={textures[k]} roughness={0.95} />
-          </mesh>
-          <mesh position={[-h.side * 0.35, h.h + 0.12, 0]} material={roofMat}>
-            <boxGeometry args={[7.9, 0.24, h.w + 0.3]} />
-          </mesh>
-        </group>
-      ))}
-    </group>
-  );
+  }
 }
 
-function OliveTree({ position, seed }: { position: [number, number, number]; seed: number }) {
-  const blobs = useMemo(() => {
-    const r = rand(seed + 5);
-    return Array.from({ length: 5 }, () => ({ p: [(r() - 0.5) * 1.1, 3 + r() * 0.8, (r() - 0.5) * 1.1] as [number, number, number], s: 0.45 + r() * 0.35 }));
-  }, [seed]);
-  return (
-    <group position={position}>
-      <mesh position={[0, 1.45, 0]} rotation={[0, 0, 0.1]} material={trunkMat} castShadow>
-        <cylinderGeometry args={[0.12, 0.2, 3, 7]} />
-      </mesh>
-      {blobs.map((b, i) => (
-        <mesh key={i} geometry={leafGeo} material={leafMat} position={b.p} scale={b.s} castShadow />
-      ))}
-      <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]} material={curbMat}>
-        <ringGeometry args={[0.55, 0.7, 16]} />
-      </mesh>
-    </group>
-  );
+function lightCurves(out: [THREE.Vector3, THREE.Vector3, THREE.Vector3][], origin: [number, number], theta: number, ss: number[]) {
+  const p = (lx: number, y: number, lz: number) => {
+    const [x, z] = toWorld(origin, theta, lx, lz);
+    return new THREE.Vector3(x, y, z);
+  };
+  for (const s of ss) out.push([p(-STALL_X - 1.2, 3.7, -s), p(0, 2.6, -s + 0.6), p(STALL_X + 1.2, 3.7, -s)]);
 }
 
-/** Sokağın iki yanı arasına gerilmiş ampul dizileri */
-function StringLights({ ss }: { ss: number[] }) {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const perRow = 15;
-  const { points, wires } = useMemo(() => {
-    const pts: THREE.Vector3[] = [];
-    const ws: THREE.Line[] = [];
-    for (const s of ss) {
-      const z = -s;
-      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-STALL_X - 1.2, 3.7, z), new THREE.Vector3(0, 2.6, z + 0.6), new THREE.Vector3(STALL_X + 1.2, 3.7, z));
-      ws.push(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(24)), wireMat));
-      for (let i = 1; i < perRow; i++) pts.push(curve.getPoint(i / perRow).add(new THREE.Vector3(0, -0.06, 0)));
-    }
-    return { points: pts, wires: ws };
-  }, [ss]);
+/** Pazarın tüm ev, ağaç ve ampullerini hesaplar (dünya koordinatında) */
+function buildTown(plan: MarketPlan) {
+  const houses: HouseInst[] = [];
+  const trees: TreeInst[] = [];
+  const curves: [THREE.Vector3, THREE.Vector3, THREE.Vector3][] = [];
+  const end = plan.avenueEnd;
 
+  // Ana cadde
+  const avGaps: Gap[] = plan.streets.map((st) => ({ side: st.side, from: st.junction - HOUSE_INNER, to: st.junction + HOUSE_INNER }));
+  houseRow(houses, [0, 0], 0, -20, end, avGaps, 9);
+  const avLights: number[] = [];
+  for (let s = 2.7; s < end - 4; s += 10) if (!plan.junctions.some((j) => Math.abs(j.s - s) < 3)) avLights.push(s);
+  lightCurves(curves, [0, 0], 0, avLights);
+  let i = 0;
+  for (let s = 6; s < end - 4; s += 9) {
+    for (const side of [-1, 1] as const) if (!inGap(avGaps, side, s - 1, s + 1)) trees.push({ x: side * 7, z: -s + (i % 2 ? 0.6 : -0.6), seed: i * 2 + side });
+    i++;
+  }
+
+  // Yan sokaklar
+  plan.streets.forEach((st, n) => {
+    houseRow(houses, st.origin, st.theta, HOUSE_INNER, st.length, [], 20 + n * 5);
+    lightCurves(curves, st.origin, st.theta, st.rows.map((s) => s - SPACING / 2));
+    st.rows.forEach((s, k) => {
+      for (const side of [-1, 1] as const) {
+        const [x, z] = toWorld(st.origin, st.theta, side * 7, -(s + SPACING / 2) + (side === 1 ? (k % 2 ? 0.8 : -0.8) : 0));
+        trees.push({ x, z, seed: 100 + n * 20 + k * 2 + side });
+      }
+    });
+  });
+  return { houses, trees, curves };
+}
+
+const tmp = new THREE.Object3D();
+function useInstances(ref: React.RefObject<THREE.InstancedMesh | null>, count: number, fill: (i: number, o: THREE.Object3D) => void) {
   useLayoutEffect(() => {
     const m = ref.current;
     if (!m) return;
-    const o = new THREE.Object3D();
-    points.forEach((p, i) => {
-      o.position.copy(p);
-      o.updateMatrix();
-      m.setMatrixAt(i, o.matrix);
-    });
+    for (let i = 0; i < count; i++) {
+      tmp.position.set(0, 0, 0);
+      tmp.rotation.set(0, 0, 0);
+      tmp.scale.set(1, 1, 1);
+      fill(i, tmp);
+      tmp.updateMatrix();
+      m.setMatrixAt(i, tmp.matrix);
+    }
     m.instanceMatrix.needsUpdate = true;
     m.computeBoundingSphere();
-  }, [points]);
+    m.computeBoundingBox();
+  }, [ref, count, fill]);
+}
 
-  if (!points.length) return null;
+const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+const trunkGeo = new THREE.CylinderGeometry(0.12, 0.2, 3, 7);
+const ringGeo = new THREE.RingGeometry(0.55, 0.7, 16);
+
+/** Aynı cephe tipindeki bütün evler tek çizim çağrısında */
+function HouseBatch({ list, style, rows }: { list: HouseInst[]; style: number; rows: 2 | 3 }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const mat = useMemo(() => {
+    const [wall, shutter] = WALLS[style];
+    const t = facadeTexture(wall, shutter, style % 4).clone();
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2, rows);
+    t.needsUpdate = true;
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 });
+  }, [style, rows]);
+  const fill = useMemo(
+    () => (i: number, o: THREE.Object3D) => {
+      const h = list[i];
+      o.position.set(h.x, h.h / 2, h.z);
+      o.rotation.y = h.rot;
+      o.scale.set(HOUSE_D, h.h, h.w);
+    },
+    [list]
+  );
+  useInstances(ref, list.length, fill);
+  return <instancedMesh ref={ref} args={[boxGeo, mat, list.length]} receiveShadow frustumCulled={false} />;
+}
+
+function Town({ plan, low }: { plan: MarketPlan; low: boolean }) {
+  const { houses, trees, curves } = useMemo(() => buildTown(plan), [plan]);
+  const batches = useMemo(() => {
+    const m = new Map<string, { style: number; rows: 2 | 3; list: HouseInst[] }>();
+    for (const h of houses) {
+      const k = `${h.style}-${h.rows}`;
+      if (!m.has(k)) m.set(k, { style: h.style, rows: h.rows, list: [] });
+      m.get(k)!.list.push(h);
+    }
+    return [...m.values()];
+  }, [houses]);
+
+  // Çatılar
+  const roofRef = useRef<THREE.InstancedMesh>(null);
+  const roofFill = useMemo(
+    () => (i: number, o: THREE.Object3D) => {
+      const h = houses[i];
+      const c = Math.cos(h.rot);
+      const s = Math.sin(h.rot);
+      const lx = -h.side * 0.35; // yerel x kayması
+      o.position.set(h.x + lx * c, h.h + 0.12, h.z - lx * s);
+      o.rotation.y = h.rot;
+      o.scale.set(HOUSE_D + 0.9, 0.24, h.w + 0.3);
+    },
+    [houses]
+  );
+  useInstances(roofRef, houses.length, roofFill);
+
+  // Ağaçlar: gövde, halka ve her ağaçta 5 yaprak kümesi
+  const leaves = useMemo(
+    () =>
+      trees.flatMap((t) => {
+        const r = rand(Math.abs(t.seed) + 5);
+        return Array.from({ length: 5 }, () => ({ x: t.x + (r() - 0.5) * 1.1, y: 3 + r() * 0.8, z: t.z + (r() - 0.5) * 1.1, s: 0.45 + r() * 0.35 }));
+      }),
+    [trees]
+  );
+  const trunkRef = useRef<THREE.InstancedMesh>(null);
+  const ringRef = useRef<THREE.InstancedMesh>(null);
+  const leafRef = useRef<THREE.InstancedMesh>(null);
+  useInstances(
+    trunkRef,
+    trees.length,
+    useMemo(() => (i: number, o: THREE.Object3D) => {
+      o.position.set(trees[i].x, 1.45, trees[i].z);
+      o.rotation.z = 0.1;
+    }, [trees])
+  );
+  useInstances(
+    ringRef,
+    trees.length,
+    useMemo(() => (i: number, o: THREE.Object3D) => {
+      o.position.set(trees[i].x, 0.05, trees[i].z);
+      o.rotation.x = -Math.PI / 2;
+    }, [trees])
+  );
+  useInstances(
+    leafRef,
+    leaves.length,
+    useMemo(() => (i: number, o: THREE.Object3D) => {
+      const l = leaves[i];
+      o.position.set(l.x, l.y, l.z);
+      o.scale.setScalar(l.s);
+    }, [leaves])
+  );
+
+  // Ampul dizileri: tüm teller tek çizgi geometrisi, tüm ampuller tek çizim
+  const perRow = 15;
+  const { wireGeo, bulbs } = useMemo(() => {
+    const pts: number[] = [];
+    const b: THREE.Vector3[] = [];
+    for (const [a, m, c] of curves) {
+      const curve = new THREE.QuadraticBezierCurve3(a, m, c);
+      const cp = curve.getPoints(16);
+      for (let k = 0; k < cp.length - 1; k++) pts.push(cp[k].x, cp[k].y, cp[k].z, cp[k + 1].x, cp[k + 1].y, cp[k + 1].z);
+      for (let k = 1; k < perRow; k++) b.push(curve.getPoint(k / perRow).add(new THREE.Vector3(0, -0.06, 0)));
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    return { wireGeo: g, bulbs: b };
+  }, [curves]);
+  const bulbRef = useRef<THREE.InstancedMesh>(null);
+  useInstances(
+    bulbRef,
+    bulbs.length,
+    useMemo(() => (i: number, o: THREE.Object3D) => {
+      o.position.copy(bulbs[i]);
+    }, [bulbs])
+  );
+
   return (
     <group>
-      {wires.map((w, i) => (
-        <primitive key={i} object={w} />
+      {batches.map((b) => (
+        <HouseBatch key={`${b.style}-${b.rows}`} list={b.list} style={b.style} rows={b.rows} />
       ))}
-      <instancedMesh ref={ref} args={[bulbGeo, bulbMat, points.length]} />
+      <instancedMesh ref={roofRef} args={[boxGeo, roofMat, houses.length]} frustumCulled={false} />
+      <instancedMesh ref={trunkRef} args={[trunkGeo, trunkMat, trees.length]} castShadow={!low} frustumCulled={false} />
+      <instancedMesh ref={ringRef} args={[ringGeo, curbMat, trees.length]} frustumCulled={false} />
+      <instancedMesh ref={leafRef} args={[leafGeo, leafMat, leaves.length]} castShadow={!low} frustumCulled={false} />
+      <lineSegments geometry={wireGeo} material={wireMat} frustumCulled={false} />
+      <instancedMesh ref={bulbRef} args={[bulbGeo, bulbMat, bulbs.length]} frustumCulled={false} />
     </group>
   );
 }
@@ -262,63 +372,28 @@ function SignPost({ s, side, name }: { s: number; side: -1 | 1; name: string }) 
 }
 
 /** Yan sokak (kendi yerel koordinatında: kavşaktan -Z yönüne uzanır) */
-export function SideStreet({ street, low }: { street: StreetPlan; low: boolean }) {
-  const lights = useMemo(() => street.rows.map((s) => s - SPACING / 2), [street.rows]);
-  const trees = useMemo(
-    () => street.rows.flatMap((s, i) => [[-7, 0, -(s + SPACING / 2)] as [number, number, number], [7, 0, -(s + SPACING / 2) + (i % 2 ? 0.8 : -0.8)] as [number, number, number]]),
-    [street.rows]
-  );
+export function SideStreet({ street }: { street: StreetPlan }) {
   const noGaps = useMemo<Gap[]>(() => [], []);
   return (
     <group position={[street.origin[0], 0, street.origin[1]]} rotation={[0, street.theta, 0]}>
       <Ground s0={GROUND_HALF} s1={street.length + 2} />
       <Curbs s0={7.6} s1={street.length} gaps={noGaps} />
-      <Houses s0={HOUSE_INNER} s1={street.length} gaps={noGaps} seed={Math.round(street.junction) + (street.side === 1 ? 3 : 0)} low={low} />
       <Arch s={GROUND_HALF + 1} text={street.name} />
       <EndWall s={street.length} />
-      <StringLights ss={lights} />
-      {trees.map((p, i) => (
-        <OliveTree key={i} position={p} seed={i + street.junction} />
-      ))}
     </group>
   );
 }
 
 /** Girişten uzanan ana cadde: kavşak ağızlarında ev ve bordür yok, her kavşakta tabela var */
-function Avenue({ plan, low }: { plan: MarketPlan; low: boolean }) {
+function Avenue({ plan }: { plan: MarketPlan }) {
   const end = plan.avenueEnd;
-  const houseGaps = useMemo<Gap[]>(
-    () => plan.streets.map((st) => ({ side: st.side, from: st.junction - HOUSE_INNER, to: st.junction + HOUSE_INNER })),
-    [plan.streets]
-  );
   const curbGaps = useMemo<Gap[]>(() => plan.streets.map((st) => ({ side: st.side, from: st.junction - 7.6, to: st.junction + 7.6 })), [plan.streets]);
-  // Işıklar ve ağaçlar kavşak ağızlarına denk gelmesin
-  const lights = useMemo(() => {
-    const out: number[] = [];
-    for (let s = 2.7; s < end - 4; s += 10) if (!plan.junctions.some((j) => Math.abs(j.s - s) < 3)) out.push(s);
-    return out;
-  }, [end, plan.junctions]);
-  const trees = useMemo(() => {
-    const out: [number, number, number][] = [];
-    let i = 0;
-    for (let s = 6; s < end - 4; s += 9) {
-      for (const side of [-1, 1] as const) if (!inGap(houseGaps, side, s - 1, s + 1)) out.push([side * 7, 0, -s + (i % 2 ? 0.6 : -0.6)]);
-      i++;
-    }
-    return out;
-  }, [end, houseGaps]);
-
   return (
     <group>
       <Ground s0={-22} s1={end + 2} />
       <Curbs s0={-22} s1={end} gaps={curbGaps} />
-      <Houses s0={-20} s1={end} gaps={houseGaps} seed={9} low={low} />
       <Arch s={-1.5} text="Buharkent Pazarı" />
       <EndWall s={end} />
-      <StringLights ss={lights} />
-      {trees.map((p, i) => (
-        <OliveTree key={i} position={p} seed={i} />
-      ))}
       {plan.streets.map((st) => (
         <SignPost key={st.id} s={st.junction - HOUSE_INNER - 1} side={st.side} name={st.name} />
       ))}
@@ -330,7 +405,8 @@ export default function Environment({ plan, low }: { plan: MarketPlan; low: bool
   return (
     <group>
       <Sky />
-      <Avenue plan={plan} low={low} />
+      <Avenue plan={plan} />
+      <Town plan={plan} low={low} />
     </group>
   );
 }
