@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, BadgeCheck, CalendarDays, MapPin, Package, Search, Star } from "lucide-react";
-import { initials, sellerGradient, sellerOffers, sellers, type SellerType } from "@/lib/catalog";
+import { initials, sellerOffers, sellers, type SellerType } from "@/lib/catalog";
 
 const ease = [0.76, 0, 0.24, 1] as const;
 const filters: { key: SellerType | "all"; label: string }[] = [
@@ -30,7 +30,7 @@ export default function SellerDirectory() {
     <div className="mx-auto max-w-7xl">
       <span className="text-xs font-semibold text-olive-700">Üreticilerimiz</span>
       <h1 className="mt-3 max-w-3xl text-4xl leading-[1.1] text-olive-900 md:text-6xl">
-        Her ürünün arkasında <span className="italic text-terra-500">bir yüz var.</span>
+        Her ürünün arkasında bir yüz var.
       </h1>
       <p className="mt-4 max-w-xl text-muted">
         Buharkent&apos;te üreten, dernek tarafından tek tek doğrulanan kadın girişimciler ve genç çiftçiler.
@@ -75,14 +75,14 @@ export default function SellerDirectory() {
               exit={{ opacity: 0, scale: 0.92 }}
               transition={{ delay: (i % 3) * 0.06, duration: 0.5, ease }}
             >
-              <Link href={`/uretici/${s.slug}`} className="group flex h-full flex-col overflow-hidden rounded-[2rem] bg-cream-50 shadow-soft transition-transform duration-500 hover:-translate-y-1.5">
-                <div className={`relative h-28 bg-gradient-to-br ${sellerGradient(s.type)}`}>
-                  <span className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-cream-50/20 text-cream-50 transition-transform duration-500 group-hover:rotate-45">
+              <Link href={`/uretici/${s.slug}`} className="group flex h-full flex-col overflow-hidden rounded-[2rem] border border-sand-300 bg-cream-50 transition-colors hover:border-olive-500">
+                <div className="relative h-20 bg-olive-700/10">
+                  <span className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-cream-50 text-olive-700">
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col px-6 pb-6">
-                  <span className={`-mt-9 grid h-[72px] w-[72px] place-items-center rounded-full border-4 border-cream-50 bg-gradient-to-br font-display text-2xl text-cream-50 transition-transform duration-500 group-hover:scale-105 ${sellerGradient(s.type)}`}>
+                  <span className="relative -mt-9 grid h-[72px] w-[72px] place-items-center rounded-full border-4 border-cream-50 bg-olive-700 font-display text-2xl text-cream-50">
                     {initials(s.name)}
                   </span>
                   <h2 className="mt-3 flex items-center gap-1.5 text-2xl text-ink">

@@ -56,14 +56,17 @@ export default function ProductCard({ product }: { product: CatalogProduct }) {
         <Link href={href} className="line-clamp-2 font-semibold leading-snug text-ink hover:text-olive-700">
           {product.name}
         </Link>
-        <p className="mt-1 flex items-center gap-1 text-sm text-muted">
-          {reviews > 0 && (
-            <>
-              <Star className="h-4 w-4 fill-terra-500 text-terra-500" /> {rating.toFixed(1)} ·{" "}
-            </>
-          )}
-          {info.sellerCount} üretici
-        </p>
+        {(reviews > 0 || info.sellerCount > 1) && (
+          <p className="mt-1 flex items-center gap-1 text-sm text-muted">
+            {reviews > 0 && (
+              <>
+                <Star className="h-4 w-4 fill-terra-500 text-terra-500" /> {rating.toFixed(1)}
+              </>
+            )}
+            {reviews > 0 && info.sellerCount > 1 && " · "}
+            {info.sellerCount > 1 && `${info.sellerCount} üretici`}
+          </p>
+        )}
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <span>
             {info.oldPrice && <span className="block text-sm text-muted line-through">{formatPrice(info.oldPrice)}</span>}

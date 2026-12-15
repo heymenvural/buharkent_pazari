@@ -26,7 +26,7 @@ export default function SellerProfile({ slug, reviews: allReviews = [] }: { slug
 
       {/* Kapak */}
       <div
-        className={`relative mt-5 h-36 overflow-hidden rounded-[2rem] md:h-56 ${seller.cover ? "bg-cream-200" : "bg-gradient-to-br from-olive-500/15 to-olive-700/30"}`}
+        className={`relative mt-5 overflow-hidden rounded-[2rem] ${seller.cover ? "h-36 bg-cream-200 md:h-56" : "h-24 bg-olive-700/10 md:h-28"}`}
       >
         {seller.cover && <Image src={seller.cover} alt="" fill priority sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover" />}
       </div>

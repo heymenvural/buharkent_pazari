@@ -193,7 +193,7 @@ export default function CheckoutForm() {
         <ArrowLeft className="h-4 w-4" /> Alışverişe dön
       </Link>
       <h1 className="mt-4 text-4xl text-olive-900 md:text-6xl">
-        Siparişi <span className="italic text-terra-500">tamamla.</span>
+        Siparişi tamamla.
       </h1>
       <p className="mt-2 text-muted">Üye olmadan sipariş verebilirsin.</p>
       {errors.form && (

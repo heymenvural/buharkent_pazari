@@ -42,7 +42,7 @@ export default function Faq() {
         <div>
           <span className="text-xs font-semibold text-olive-700">SSS</span>
           <h2 className="mt-3 text-4xl leading-[1.1] text-olive-900 md:text-6xl">
-            Merak <span className="italic text-terra-500">ettikleriniz.</span>
+            Merak ettikleriniz.
           </h2>
           <div className="mt-8 rounded-3xl bg-cream-200 p-6 md:p-8">
             <p className="font-display text-xl text-olive-900">Cevabını bulamadınız mı?</p>

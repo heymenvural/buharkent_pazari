@@ -181,7 +181,7 @@ export default function ProductDetail({ slug, initialSeller, reviews: allReviews
           {/* 2. Üretici */}
           <p className="mt-7 flex items-center gap-2 text-sm font-semibold text-ink">
             <span className="grid h-6 w-6 place-items-center rounded-full bg-olive-700 text-xs text-cream-50">2</span>
-            Üreticini seç <span className="font-normal text-muted">({lines.length})</span>
+            Üreticini seç
           </p>
           <div className="mt-3 space-y-2">
             {lines.map((l) => {
@@ -247,7 +247,7 @@ export default function ProductDetail({ slug, initialSeller, reviews: allReviews
                     ? "Örnek ürün · satın alınamaz"
                     : added
                       ? "Sepete eklendi"
-                      : `${current.seller.name}'ndan ekle · ${formatPrice(current.variant.price * qty)}`}
+                      : `Sepete ekle · ${formatPrice(current.variant.price * qty)}`}
                 </span>
               </button>
             </div>
@@ -319,7 +319,6 @@ export default function ProductDetail({ slug, initialSeller, reviews: allReviews
                     <p className="flex items-center gap-2"><CalendarDays className="h-4 w-4" /> {current.seller.since}&apos;den beri üretiyor</p>
                   </div>
                   <p className="mt-5 font-display text-lg italic leading-snug text-olive-900">&ldquo;{current.seller.tagline}&rdquo;</p>
-                  <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-muted">{current.seller.story[0]}</p>
                   <div className="mt-6 flex flex-wrap gap-2">
                     <Link
                       href={`/uretici/${current.seller.slug}`}

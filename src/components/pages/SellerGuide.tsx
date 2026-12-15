@@ -117,7 +117,7 @@ export default function SellerGuide() {
       <section className="text-center">
         <span className="text-xs font-semibold text-olive-700">Satıcı Rehberi</span>
         <h1 className="mx-auto mt-4 max-w-3xl text-4xl leading-tight text-olive-900 md:text-6xl">
-          Buharkent Pazarı&apos;nda <span className="italic text-terra-500">satış yapmak</span> için neler gerekir?
+          Buharkent Pazarı&apos;nda satış yapmak için neler gerekir?
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted">
           Ne sattığını seç, sana hangi belgelerin gerektiğini ve bunları nasıl alacağını adım adım gösterelim.
