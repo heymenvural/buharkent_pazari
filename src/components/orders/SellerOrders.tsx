@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, Banknote, CheckCircle2, ChevronDown, Copy, Landmark, Loader2, MapPin, MessageCircle, Phone, Truck, X } from "lucide-react";
+import { AlertTriangle, Banknote, CheckCircle2, ChevronDown, Copy, Landmark, Loader2, MapPin, MessageCircle, Phone, Printer, Truck, X } from "lucide-react";
 import { toWaNumber, waLink } from "@/lib/whatsapp";
 import { updatePartStatus } from "@/app/actions/orderStatus";
 import { formatPrice } from "@/lib/catalog";
@@ -32,6 +32,24 @@ function OrderCard({ o, admin }: { o: OrderView; admin?: boolean }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {}
+  };
+
+  // Kargo etiketi: büyük yazıyla alıcı bilgisi ve paket içeriği, yazdırılıp pakete yapıştırılır
+  const printLabel = () => {
+    const esc = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+    const items = p.items.map((i) => `<li>${i.qty} × ${esc(i.name)} (${esc(i.label)})</li>`).join("");
+    const w = window.open("", "_blank", "width=600,height=700");
+    if (!w) return;
+    w.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${esc(o.orderNo)}</title>
+<style>body{font-family:system-ui,sans-serif;margin:24px;color:#111}.box{border:3px dashed #333;border-radius:12px;padding:24px;max-width:520px}
+h1{font-size:14px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 8px;color:#555}.to{font-size:26px;font-weight:700;margin:0}
+.addr{font-size:20px;line-height:1.4;margin:8px 0}.tel{font-size:20px;margin:0 0 16px}hr{border:0;border-top:1px solid #ccc;margin:16px 0}
+.small{font-size:14px;color:#333}ul{margin:4px 0 0;padding-left:18px}@media print{button{display:none}}</style></head><body>
+<div class="box"><h1>Alıcı</h1><p class="to">${esc(o.customer.name)}</p><p class="addr">${esc(o.address.address)}<br>${esc(o.address.district)} / ${esc(o.address.city)}</p><p class="tel">Tel: ${esc(o.customer.phone)}</p>
+<hr><div class="small"><b>Sipariş no:</b> ${esc(o.orderNo)}<br><b>Gönderen:</b> ${esc(p.sellerName)} · Buharkent Pazarı<ul>${items}</ul></div></div>
+<p><button onclick="window.print()" style="font-size:18px;padding:12px 24px;margin-top:16px">Yazdır</button></p>
+<script>window.onload=function(){window.print()}</script></body></html>`);
+    w.document.close();
   };
 
   const [now] = useState(() => Date.now());
@@ -111,6 +129,9 @@ function OrderCard({ o, admin }: { o: OrderView; admin?: boolean }) {
                     )}
                     <button type="button" onClick={copyAddress} className="flex min-h-[40px] items-center gap-1.5 rounded-full border-2 border-sand-400 bg-cream-50 px-4 font-semibold text-olive-900">
                       {copied ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? "Kopyalandı" : "Adresi kopyala"}
+                    </button>
+                    <button type="button" onClick={printLabel} className="flex min-h-[40px] items-center gap-1.5 rounded-full border-2 border-sand-400 bg-cream-50 px-4 font-semibold text-olive-900">
+                      <Printer className="h-4 w-4" /> Kargo etiketi yazdır
                     </button>
                   </div>
                 </div>
