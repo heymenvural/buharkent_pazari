@@ -82,7 +82,7 @@ export default async function LaunchPage() {
   ];
 
   return (
-    <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+    <main className="px-4 pb-20 md:px-8 pt-page">
       <AdminNav active="/yonetim/yayin" counts={counts} />
       <div className="mx-auto max-w-3xl">
         <h1 className="text-4xl text-olive-900">Yayın kontrolü</h1>

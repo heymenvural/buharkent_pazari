@@ -11,7 +11,7 @@ export default async function VerifyPage({ searchParams }: Props) {
   const raw = Array.isArray(sp.email) ? sp.email[0] : sp.email;
   const email = (raw ?? "").slice(0, 120);
   return (
-    <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+    <main className="px-4 pb-20 md:px-8 pt-page">
       <AuthShell title="E-postanı doğrula" subtitle="Kayıt olurken girdiğin adrese bir kod gönderdik.">
         <VerifyForm initialEmail={email} notice={sp.notice === "1"} />
       </AuthShell>

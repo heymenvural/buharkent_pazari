@@ -1,23 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  /* Krem / toprak paleti */
-  --color-cream-50: #fdfbf6;
-  --color-cream-100: #faf6ee;
-  --color-cream-200: #f3ebdd;
-  --color-sand-300: #e8dcc4;
-  --color-sand-400: #d6c4a3;
+  /* Sade, göz yormayan palet: beyaz/açık nötr zemin, tek ana renk (yeşil).
+     Sınıf adları eski temadan kalma; değerleri sadeleştirildi. */
+  --color-cream-50: #ffffff; /* kart zemini */
+  --color-cream-100: #f7f8f6; /* sayfa zemini */
+  --color-cream-200: #f0f2ee; /* hafif dolgu */
+  --color-sand-300: #e3e6e0; /* çizgi / kenarlık */
+  --color-sand-400: #c8cdc4;
 
-  --color-olive-500: #6b7a3a;
-  --color-olive-700: #4a5627;
-  --color-olive-900: #2f3718;
+  --color-olive-500: #4f7a3a;
+  --color-olive-700: #3b6129; /* ana renk: butonlar, bağlantılar */
+  --color-olive-900: #233a19; /* başlıklar */
 
-  --color-terra-500: #c0703f;
-  --color-terra-600: #a65a2e;
-  --color-fig-600: #6e3b4e;
+  --color-terra-500: #c2672f; /* indirim, yıldız */
+  --color-terra-600: #a4521f;
+  --color-fig-600: #5d6b52;
 
-  --color-ink: #2b2620;
-  --color-muted: #625849;
+  --color-ink: #1f231d;
+  --color-muted: #5a6157;
 
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-manrope), system-ui, sans-serif;
@@ -29,7 +30,7 @@
   --text-sm--line-height: 1.4rem;
 
   --radius-xl2: 1.25rem;
-  --shadow-soft: 0 10px 30px -12px rgb(43 38 32 / 0.18);
+  --shadow-soft: 0 6px 20px -10px rgb(31 35 29 / 0.16);
 }
 
 :root {
@@ -61,10 +62,24 @@ body {
   color: var(--color-cream-50);
 }
 
-/* Lenis yumuşak kaydırma */
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: hidden; }
+/* Sabit üst menünün yüksekliği: sayfalar içeriği bunun altından başlatır.
+   Telefonda: menü satırı + arama kutusu. Tanıtım modu şeridi açıksa eklenir. */
+:root {
+  --hdr: 121px;
+  --page-gap: 1.25rem;
+  --demo: 0px;
+}
+@media (min-width: 768px) {
+  :root { --hdr: 73px; --page-gap: 2rem; }
+}
+:root:has(.demo-bar) { --demo: 28px; }
+
+@utility pt-page {
+  padding-top: calc(var(--hdr) + var(--demo) + var(--page-gap));
+}
+@utility top-sticky {
+  top: calc(var(--hdr) + var(--demo) + 1.5rem);
+}
 
 /* Animasyon azaltma tercihi olanlara saygı */
 @media (prefers-reduced-motion: reduce) {
@@ -85,3 +100,11 @@ html.lenis, html.lenis body { height: auto; }
 html { -webkit-text-size-adjust: 100%; }
 body { overflow-x: clip; }
 button, a { -webkit-tap-highlight-color: transparent; }
+
+/* Hafif giriş animasyonları (animasyon kütüphanesi yerine, sadece CSS) */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.anim-fade { animation: fade-in 0.2s ease-out both; }
+.anim-sheet { animation: sheet-up 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-pop { animation: pop-in 0.3s ease-out both; }

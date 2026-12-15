@@ -206,7 +206,7 @@ export default function LiveMarket() {
   }
 
   return (
-    <main ref={area} data-lenis-prevent className="fixed inset-0 touch-none select-none overflow-hidden bg-[#efdcbc]">
+    <main ref={area} className="fixed inset-0 touch-none select-none overflow-hidden bg-[#efdcbc]">
       {support === "ok" && fontsReady && <Scene plan={plan} low={low} onReady={() => setReady(true)} />}
 
       {/* Uzak noktaya ışınlanırken kısa bir kararma */}
@@ -227,15 +227,8 @@ export default function LiveMarket() {
         <Link href="/" className="pointer-events-auto flex items-center gap-2 rounded-full bg-cream-50/90 px-4 py-2.5 text-sm font-semibold text-olive-900 shadow-md backdrop-blur">
           <ArrowLeft className="h-4 w-4" /> <span className="hidden sm:inline">Siteye dön</span>
         </Link>
-        <div className="pointer-events-auto hidden items-center gap-2 rounded-full bg-olive-900/85 px-4 py-2.5 text-sm font-semibold text-cream-50 shadow-md backdrop-blur sm:flex">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-terra-500 opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-terra-500" />
-          </span>
-          Canlı Pazar{started && <span className="font-normal text-cream-50/80">· {streetName}</span>}
-        </div>
         {started && (
-          <div className="pointer-events-none absolute left-1/2 top-16 -translate-x-1/2 rounded-full bg-olive-900/80 px-3 py-1.5 text-xs font-semibold text-cream-50 shadow-md backdrop-blur sm:hidden">
+          <div className="pointer-events-none absolute left-1/2 top-16 -translate-x-1/2 rounded-full bg-cream-50/90 px-3 py-1.5 text-xs font-semibold text-olive-900 shadow-md backdrop-blur sm:static sm:top-auto sm:translate-x-0 sm:px-4 sm:py-2.5 sm:text-sm">
             {streetName}
           </div>
         )}
@@ -245,7 +238,7 @@ export default function LiveMarket() {
           </button>
           <button id="cart-icon" onClick={openCart} aria-label="Sepet" className="relative grid h-10 w-10 place-items-center rounded-full bg-cream-50/90 text-olive-900 shadow-md backdrop-blur">
             <ShoppingBag className="h-5 w-5" />
-            {count > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-terra-500 px-1 text-[11px] font-bold text-cream-50">{count}</span>}
+            {count > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-olive-700 px-1 text-[11px] font-bold text-cream-50">{count}</span>}
           </button>
         </div>
       </div>
@@ -352,7 +345,7 @@ export default function LiveMarket() {
             data-hud
             exit={{ opacity: 0 }}
             transition={{ duration: 0.6 }}
-            className="absolute inset-0 z-40 grid place-items-center bg-gradient-to-b from-ink/30 via-ink/10 to-ink/50 p-4"
+            className="absolute inset-0 z-40 grid place-items-center bg-ink/30 p-4"
           >
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -361,11 +354,9 @@ export default function LiveMarket() {
               transition={{ duration: 0.7, ease }}
               className="w-full max-w-md rounded-[2rem] bg-cream-50/95 p-6 text-center shadow-2xl backdrop-blur md:p-8"
             >
-              <span className="mx-auto flex w-fit items-center gap-2 rounded-full bg-terra-500/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-terra-600">
-                <span className="h-2 w-2 rounded-full bg-terra-500" /> Canlı Pazar
-              </span>
-              <h1 className="mt-4 text-3xl leading-tight text-olive-900 md:text-4xl">Pazarı gez, tezgâhtan al</h1>
-              <p className="mt-3 text-ink/75">Üreticiler tezgâhlarını ürün gruplarına göre sokaklara kurdu. Ana caddede yürü, tabelalardan sokağını seç, tezgâha yaklaş ve sepetine ekle.</p>
+              <p className="text-sm font-semibold text-olive-700">Canlı Pazar</p>
+              <h1 className="mt-2 text-3xl leading-tight text-olive-900 md:text-4xl">Pazarı gez, tezgâhtan al</h1>
+              <p className="mt-3 text-muted">Sokaklarda yürü, bir tezgâha yaklaş ve ürünleri sepetine ekle.</p>
               <div className="mt-5 grid grid-cols-3 gap-2 text-xs text-muted">
                 <span className="flex flex-col items-center gap-1.5 rounded-2xl bg-cream-200 p-3"><Footprints className="h-5 w-5 text-olive-700" />{low ? "Yukarı kaydır" : "Tekerlek / ↑"}<br />yürü</span>
                 <span className="flex flex-col items-center gap-1.5 rounded-2xl bg-cream-200 p-3"><Hand className="h-5 w-5 text-olive-700" />Yana sürükle<br />etrafına bak</span>

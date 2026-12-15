@@ -2,10 +2,9 @@
 
 import ComingSoon from "@/components/shop/ComingSoon";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useMemo, useState } from "react";
 import { ChevronRight, SearchX, SlidersHorizontal, X } from "lucide-react";
-import { useLenis } from "lenis/react";
+import { useScrollLock } from "@/lib/scrollLock";
 import ProductCard from "@/components/shop/ProductCard";
 import {
   catalog,
@@ -18,7 +17,6 @@ import {
   type SellerType,
 } from "@/lib/catalog";
 
-const ease = [0.76, 0, 0.24, 1] as const;
 
 type Sort = "onerilen" | "fiyat-artan" | "fiyat-azalan" | "puan" | "yeni";
 const sorts: { key: Sort; label: string }[] = [
@@ -73,12 +71,7 @@ export default function ProductListing({ category, query }: { category?: string;
   const [discount, setDiscount] = useState(false);
   const [sort, setSort] = useState<Sort>("onerilen");
   const [sheet, setSheet] = useState(false);
-  const lenis = useLenis();
-
-  useEffect(() => {
-    if (sheet) lenis?.stop();
-    else lenis?.start();
-  }, [sheet, lenis]);
+  useScrollLock(sheet);
 
   const results = useMemo(() => {
     const q = query ? norm(query).split(/\s+/).filter(Boolean) : [];
@@ -131,7 +124,7 @@ export default function ProductListing({ category, query }: { category?: string;
   const filters = (
     <div className="space-y-7">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Kategori</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted">Kategori</p>
         <div className="mt-3">
           {categories.map((c) => (
             <CheckRow key={c.slug} checked={cats.includes(c.slug)} onChange={() => setCats((a) => toggle(a, c.slug))} label={c.name} />
@@ -140,7 +133,7 @@ export default function ProductListing({ category, query }: { category?: string;
       </div>
 
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Üretici</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted">Üretici</p>
         <div className="mt-3">
           {sellerTypes.map((t) => (
             <CheckRow key={t} checked={types.includes(t)} onChange={() => setTypes((a) => toggle(a, t))} label={t} />
@@ -149,7 +142,7 @@ export default function ProductListing({ category, query }: { category?: string;
       </div>
 
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Fiyat</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted">Fiyat</p>
         <div className="mt-3 flex items-center gap-2">
           <input
             inputMode="numeric"
@@ -192,11 +185,7 @@ export default function ProductListing({ category, query }: { category?: string;
       <button type="button" onClick={() => setDiscount((d) => !d)} className="flex w-full items-center justify-between text-sm font-semibold text-ink">
         Sadece indirimli ürünler
         <span className={`relative h-6 w-11 rounded-full transition-colors ${discount ? "bg-olive-700" : "bg-sand-400"}`}>
-          <motion.span
-            className="absolute top-1 h-4 w-4 rounded-full bg-cream-50"
-            animate={{ left: discount ? 24 : 4 }}
-            transition={{ type: "spring", stiffness: 500, damping: 30 }}
-          />
+          <span className={`absolute top-1 h-4 w-4 rounded-full bg-cream-50 transition-[left] duration-200 ${discount ? "left-6" : "left-1"}`} />
         </span>
       </button>
 
@@ -250,18 +239,14 @@ export default function ProductListing({ category, query }: { category?: string;
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">
         <aside className="hidden lg:block">
-          <div className="sticky top-36 rounded-3xl bg-cream-50 p-6 shadow-soft">{filters}</div>
+          <div className="sticky top-sticky rounded-3xl bg-cream-50 p-6 shadow-soft">{filters}</div>
         </aside>
 
         <div>
           {catalog.length === 0 ? (
             <ComingSoon />
           ) : results.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex flex-col items-center rounded-3xl bg-cream-50 px-6 py-16 text-center shadow-soft"
-            >
+            <div className="anim-fade flex flex-col items-center rounded-3xl border border-sand-300 bg-cream-50 px-6 py-16 text-center">
               <span className="grid h-20 w-20 place-items-center rounded-full bg-cream-200">
                 <SearchX className="h-9 w-9 text-olive-700" />
               </span>
@@ -277,53 +262,29 @@ export default function ProductListing({ category, query }: { category?: string;
                   Tüm ürünler
                 </Link>
               </div>
-            </motion.div>
+            </div>
           ) : (
-            <motion.div layout className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 md:gap-x-5 xl:grid-cols-4">
-              <AnimatePresence mode="popLayout">
-                {results.map((p, i) => (
-                  <motion.div
-                    key={p.id}
-                    layout
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.92 }}
-                    transition={{ duration: 0.45, delay: (i % 4) * 0.05, ease }}
-                  >
-                    <ProductCard product={p} />
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </motion.div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 xl:grid-cols-4">
+              {results.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
           )}
         </div>
       </div>
 
       {/* Mobil filtre paneli */}
-      <AnimatePresence>
-        {sheet && (
+      {sheet && (
           <div className="fixed inset-0 z-[70] flex items-end lg:hidden">
-            <motion.div
-              className="absolute inset-0 bg-ink/40 backdrop-blur-sm"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSheet(false)}
-            />
-            <motion.div
-              className="relative flex max-h-[85vh] w-full flex-col rounded-t-[2rem] bg-cream-100"
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ duration: 0.5, ease }}
-            >
+            <div className="anim-fade absolute inset-0 bg-ink/40" onClick={() => setSheet(false)} />
+            <div className="anim-sheet relative flex max-h-[85vh] w-full flex-col rounded-t-[2rem] bg-cream-100">
               <div className="flex items-center justify-between border-b border-sand-300 p-5">
                 <p className="font-display text-2xl text-olive-900">Filtrele</p>
                 <button onClick={() => setSheet(false)} aria-label="Kapat" className="grid h-10 w-10 place-items-center rounded-full hover:bg-sand-300/60">
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <div data-lenis-prevent className="flex-1 overflow-y-auto p-5">
+              <div className="flex-1 overflow-y-auto p-5">
                 {filters}
               </div>
               <div className="border-t border-sand-300 bg-cream-50 p-4">
@@ -334,10 +295,9 @@ export default function ProductListing({ category, query }: { category?: string;
                   {results.length} ürünü göster
                 </button>
               </div>
-            </motion.div>
+            </div>
           </div>
         )}
-      </AnimatePresence>
     </div>
   );
 }

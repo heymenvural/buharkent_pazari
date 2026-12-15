@@ -139,6 +139,8 @@ export default function SellerWizard() {
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem("bp-seller-guide") ?? "null");
+      // Tarayıcı deposundan geri yükleme hidrasyondan sonra yapılmalı (sunucuda depo yok)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved?.selected?.length) setForm((f) => ({ ...f, productTypes: saved.selected, taxStatus: saved.tax ?? f.taxStatus }));
     } catch {}
   }, []);
@@ -154,10 +156,8 @@ export default function SellerWizard() {
   const { options: taxOptions, recommended } = useMemo(() => taxOptionsFor(form.productTypes), [form.productTypes]);
   const req = useMemo(() => requirementsFor(form.productTypes, form.taxStatus), [form.productTypes, form.taxStatus]);
 
-  useEffect(() => {
-    if (form.taxStatus && !taxOptions.some((o) => o.key === form.taxStatus)) set("taxStatus", undefined as unknown as TaxStatus);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [taxOptions]);
+  // Seçilen ürünlere uymayan vergi seçeneği seçiliyse sıfırla (render sırasında, efekt yerine)
+  if (form.taxStatus && !taxOptions.some((o) => o.key === form.taxStatus)) setForm((f) => ({ ...f, taxStatus: undefined as unknown as TaxStatus }));
 
   // Basit adım kontrolü (asıl doğrulama sunucuda)
   const checkStep = (s: number) => {

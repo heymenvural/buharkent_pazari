@@ -17,7 +17,7 @@ export default function Story() {
   return (
     <section id="hikaye">
       <div className="max-w-2xl">
-        <span className="text-xs font-semibold uppercase tracking-[0.3em] text-terra-500">Hikâyemiz</span>
+        <span className="text-xs font-semibold text-olive-700">Hikâyemiz</span>
         <h2 className="mt-3 text-4xl leading-[1.05] text-olive-900 md:text-6xl">
           Tarladan sofraya, <span className="italic text-terra-500">dört adımda.</span>
         </h2>

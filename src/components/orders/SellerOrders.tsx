@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, Banknote, CheckCircle2, ChevronDown, Landmark, Loader2, MapPin, Phone, Truck, X } from "lucide-react";
+import { AlertTriangle, Banknote, CheckCircle2, ChevronDown, Copy, Landmark, Loader2, MapPin, MessageCircle, Phone, Truck, X } from "lucide-react";
+import { toWaNumber, waLink } from "@/lib/whatsapp";
 import { updatePartStatus } from "@/app/actions/orderStatus";
 import { formatPrice } from "@/lib/catalog";
 import { CARGO_COMPANIES, OPEN_STATUSES, PAYMENT_DAYS, STATUS } from "@/lib/orders";
@@ -22,8 +23,19 @@ function OrderCard({ o, admin }: { o: OrderView; admin?: boolean }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
+  const [copied, setCopied] = useState(false);
+  const wa = toWaNumber(o.customer.phone);
+  const fullAddress = `${o.customer.name}\n${o.customer.phone}\n${o.address.address}\n${o.address.district} / ${o.address.city}`;
+  const copyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(fullAddress);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
 
-  const days = Math.floor((Date.now() - new Date(o.createdAt).getTime()) / 86_400_000);
+  const [now] = useState(() => Date.now());
+  const days = Math.floor((now - new Date(o.createdAt).getTime()) / 86_400_000);
   const late = p.status === "pending_payment" && days >= PAYMENT_DAYS;
 
   const go = (to: "preparing" | "shipped" | "delivered" | "cancelled") =>
@@ -36,7 +48,7 @@ function OrderCard({ o, admin }: { o: OrderView; admin?: boolean }) {
     });
 
   return (
-    <motion.article layout className="rounded-[1.75rem] bg-cream-50 shadow-soft">
+    <motion.article layout className="rounded-[1.75rem] border border-sand-300 bg-cream-50">
       <button onClick={() => setOpen((x) => !x)} className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 p-4 text-left sm:p-5">
         <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
           <p className="font-mono text-sm font-semibold text-olive-900">
@@ -86,6 +98,21 @@ function OrderCard({ o, admin }: { o: OrderView; admin?: boolean }) {
                   <a href={`tel:${o.customer.phone}`} className="mt-1 flex items-center gap-1.5 text-olive-700"><Phone className="h-4 w-4" /> {o.customer.phone}</a>
                   <p className="mt-1 flex gap-1.5 text-ink/80"><MapPin className="mt-0.5 h-4 w-4 shrink-0" /> {o.address.address}, {o.address.district} / {o.address.city}</p>
                   {o.note && <p className="mt-2 text-ink/70">Not: {o.note}</p>}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {wa && (
+                      <a
+                        href={waLink(wa, `Merhaba ${o.customer.name}, Buharkent Pazarı'ndaki ${o.orderNo} numaralı siparişiniz hakkında yazıyorum.`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#1f8f4e] px-4 font-semibold text-white"
+                      >
+                        <MessageCircle className="h-4 w-4" /> WhatsApp&apos;tan yaz
+                      </a>
+                    )}
+                    <button type="button" onClick={copyAddress} className="flex min-h-[40px] items-center gap-1.5 rounded-full border-2 border-sand-400 bg-cream-50 px-4 font-semibold text-olive-900">
+                      {copied ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? "Kopyalandı" : "Adresi kopyala"}
+                    </button>
+                  </div>
                 </div>
                 <div className="sm:text-right">
                   <p className="flex items-center gap-1.5 font-semibold text-ink sm:justify-end">

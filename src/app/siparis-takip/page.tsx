@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Sipariş takibi", description: "Sipa
 export default async function OrderLookupPage() {
   const session = await auth();
   return (
-    <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+    <main className="px-4 pb-20 md:px-8 pt-page">
       <div className="mx-auto max-w-md">
         <h1 className="text-4xl text-olive-900 md:text-5xl">Sipariş takibi</h1>
         <p className="mt-3 text-muted">Sipariş numaran, sipariş onay e-postasında yazıyor.</p>

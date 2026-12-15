@@ -40,7 +40,7 @@ export default function Faq() {
     <section id="sss" className="px-5 py-20 md:px-8 md:py-28">
       <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.3em] text-terra-500">SSS</span>
+          <span className="text-xs font-semibold text-olive-700">SSS</span>
           <h2 className="mt-3 text-4xl leading-[1.1] text-olive-900 md:text-6xl">
             Merak <span className="italic text-terra-500">ettikleriniz.</span>
           </h2>

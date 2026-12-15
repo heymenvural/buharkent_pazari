@@ -4,25 +4,27 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useScrollLock } from "@/lib/scrollLock";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, X } from "lucide-react";
 
 const ease = [0.76, 0, 0.24, 1] as const;
 const KEY = "bp-welcome-seen";
-// Açılış animasyonu (preloader) bitmeden açılmasın diye bekleme süresi (ms)
-const DELAY = 3200;
+// Sayfa yerleştikten kısa süre sonra açılır
+const DELAY = 1200;
 
 export default function WelcomeModal() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  useScrollLock(open);
 
-  // Sadece ana sayfada, oturum başına bir kez
+  // Sadece ana sayfada ve her ziyaretçiye bir kez (kapatınca bir daha çıkmaz)
   useEffect(() => {
     if (pathname !== "/") return;
     let seen = false;
     try {
-      seen = sessionStorage.getItem(KEY) === "1";
+      seen = localStorage.getItem(KEY) === "1";
     } catch {}
     if (seen) return;
     const t = setTimeout(() => setOpen(true), DELAY);
@@ -32,7 +34,7 @@ export default function WelcomeModal() {
   const close = () => {
     setOpen(false);
     try {
-      sessionStorage.setItem(KEY, "1");
+      localStorage.setItem(KEY, "1");
     } catch {}
   };
 
@@ -41,13 +43,8 @@ export default function WelcomeModal() {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     closeRef.current?.focus();
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
   return (
@@ -62,7 +59,7 @@ export default function WelcomeModal() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="welcome-title"
-          data-lenis-prevent
+         
         >
           <div className="absolute inset-0 bg-ink/60 backdrop-blur-sm" onClick={close} />
 
@@ -85,7 +82,7 @@ export default function WelcomeModal() {
             {/* Görsel: telefonda üstte bant, bilgisayarda solda tam yükseklik */}
             <div className="relative h-[34dvh] max-h-[300px] min-h-[200px] w-full shrink-0 md:h-auto md:max-h-none md:min-h-[540px]">
               <Image
-                src="/karsilama.png"
+                src="/karsilama.webp"
                 alt="BUHARYEG Yönetim Kurulu Başkanı Mehmet Erol"
                 fill
                 priority
@@ -123,7 +120,7 @@ export default function WelcomeModal() {
               </div>
 
               {/* Bilgisayarda imza yazının altında */}
-              <div className="mt-6 hidden border-l-4 border-terra-500 pl-4 md:block">
+              <div className="mt-6 hidden border-l-4 border-olive-700 pl-4 md:block">
                 <p className="font-display text-lg text-olive-900">Mehmet Erol</p>
                 <p className="text-sm text-muted">BUHARYEG Yönetim Kurulu Başkanı</p>
               </div>

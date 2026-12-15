@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Buharkent'in üreticilerinden doğrudan sofrana. Aracı yok, komisyon yok.",
     start_url: "/",
     display: "standalone",
-    background_color: "#faf6ee",
-    theme_color: "#2f3718",
+    background_color: "#f7f8f6",
+    theme_color: "#ffffff",
     lang: "tr",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

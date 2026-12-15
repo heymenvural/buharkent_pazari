@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
-import { useLenis } from "lenis/react";
+import { useScrollLock } from "@/lib/scrollLock";
 import { useCart, selectCount, selectTotal } from "@/store/cart";
 import { useUI } from "@/store/ui";
 import { catalog, formatPrice } from "@/lib/catalog";
@@ -20,12 +20,7 @@ export default function CartDrawer() {
   const remove = useCart((s) => s.remove);
   const count = useCart(selectCount);
   const total = useCart(selectTotal);
-  const lenis = useLenis();
-
-  useEffect(() => {
-    if (open) lenis?.stop();
-    else lenis?.start();
-  }, [open, lenis]);
+  useScrollLock(open);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
@@ -64,7 +59,7 @@ export default function CartDrawer() {
               </button>
             </div>
 
-            <div data-lenis-prevent className="flex-1 overflow-y-auto px-5 md:px-6">
+            <div className="flex-1 overflow-y-auto px-5 md:px-6">
               {items.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center">
                   <motion.span

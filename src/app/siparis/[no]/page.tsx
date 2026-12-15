@@ -33,7 +33,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const reviewed = new Set((await Review.find({ order: order._id }).select("listing").lean()).map((r) => r.listing.toString()));
 
   return (
-    <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+    <main className="px-4 pb-20 md:px-8 pt-page">
       <CustomerOrder order={toOrderView(order, { showIban: true, reviewed })} isNew={yeni === "1"} token={typeof t === "string" && sameToken(t, order.token) ? t : undefined} />
     </main>
   );

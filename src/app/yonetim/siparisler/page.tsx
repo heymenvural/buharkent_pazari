@@ -35,7 +35,7 @@ export default async function AdminOrdersPage() {
   const delivered = last30.flatMap((o) => o.parts).filter((p) => p.status === "delivered");
 
   return (
-    <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+    <main className="px-4 pb-20 md:px-8 pt-page">
       <AdminNav active="/yonetim/siparisler" counts={counts} />
       <div className="mx-auto max-w-6xl">
         <h1 className="text-4xl text-olive-900 md:text-5xl">Siparişler</h1>

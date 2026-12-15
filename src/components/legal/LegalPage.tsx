@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { FileText } from "lucide-react";
-import { useLenis } from "lenis/react";
 import { legalLinks, LEGAL_UPDATED } from "@/lib/legal";
 
 const ease = [0.76, 0, 0.24, 1] as const;
@@ -24,7 +23,6 @@ export default function LegalPage({
   sections: Section[];
 }) {
   const [active, setActive] = useState(sections[0]?.id);
-  const lenis = useLenis();
 
   useEffect(() => {
     const obs = new IntersectionObserver(
@@ -40,13 +38,14 @@ export default function LegalPage({
 
   const go = (id: string) => (e: React.MouseEvent) => {
     e.preventDefault();
-    lenis?.scrollTo(`#${id}`, { offset: -150, duration: 1.2 });
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    history.replaceState(null, "", `#${id}`);
   };
 
   return (
     <div className="mx-auto max-w-6xl">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }}>
-        <span className="text-xs font-semibold uppercase tracking-[0.3em] text-terra-500">Yasal</span>
+        <span className="text-xs font-semibold text-olive-700">Yasal</span>
         <h1 className="mt-3 text-4xl leading-tight text-olive-900 md:text-6xl">{title}</h1>
         <p className="mt-3 text-sm text-muted">Son güncelleme: {LEGAL_UPDATED}</p>
         <p className="mt-5 max-w-3xl leading-relaxed text-ink/80">{intro}</p>
@@ -68,7 +67,7 @@ export default function LegalPage({
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[240px_1fr]">
         <aside className="hidden lg:block">
-          <nav className="sticky top-36 space-y-1">
+          <nav className="sticky top-sticky space-y-1">
             {sections.map((s) => (
               <a
                 key={s.id}

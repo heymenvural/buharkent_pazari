@@ -121,7 +121,7 @@ export default function LoginForm({
       {tab === "musteri" ? (
         <>
           <GoogleButton next={next} />
-          <div className="my-6 flex items-center gap-4 text-xs uppercase tracking-[0.2em] text-muted">
+          <div className="my-6 flex items-center gap-4 text-xs uppercase tracking-wide text-muted">
             <span className="h-px flex-1 bg-sand-300" /> veya <span className="h-px flex-1 bg-sand-300" />
           </div>
         </>

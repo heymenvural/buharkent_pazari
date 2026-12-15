@@ -16,8 +16,13 @@ export const maxDuration = 60;
  * stoğu geri verir ve müşteriye haber verir. Tekrar çağrılması zararsızdır.
  */
 export async function GET(req: Request) {
+  // Anahtar tanımlı değilse adres kapalı kalır: aksi halde herkes sipariş iptal işlemini tetikleyebilirdi
   const secret = process.env.CRON_SECRET;
-  if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!secret) {
+    console.error("CRON_SECRET tanımlı değil: ödenmeyen sipariş kontrolü çalıştırılmadı");
+    return NextResponse.json({ error: "Ayar eksik" }, { status: 503 });
+  }
+  if (req.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Yetkisiz" }, { status: 401 });
   }
 

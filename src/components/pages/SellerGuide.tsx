@@ -15,7 +15,7 @@ import {
 const ease = [0.76, 0, 0.24, 1] as const;
 const STORAGE_KEY = "bp-seller-guide";
 
-function DocCard({ doc, forList, index, helpText }: { doc: DocInfo; forList: string[]; index: number; helpText: string }) {
+function DocCard({ doc, forList, index }: { doc: DocInfo; forList: string[]; index: number }) {
   const [open, setOpen] = useState(false);
   return (
     <motion.div
@@ -87,6 +87,8 @@ export default function SellerGuide() {
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "null");
+      // Tarayıcı deposundan geri yükleme hidrasyondan sonra yapılmalı (sunucuda depo yok)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved?.selected) setSelected(saved.selected);
       if (saved?.tax) setTax(saved.tax);
     } catch {}
@@ -99,10 +101,8 @@ export default function SellerGuide() {
 
   const { options: taxOptions, recommended } = useMemo(() => taxOptionsFor(selected), [selected]);
 
-  // Seçilen ürünlere uymayan vergi seçeneği seçiliyse sıfırla
-  useEffect(() => {
-    if (tax && !taxOptions.some((o) => o.key === tax)) setTax(undefined);
-  }, [taxOptions, tax]);
+  // Seçilen ürünlere uymayan vergi seçeneği seçiliyse sıfırla (render sırasında, efekt yerine)
+  if (tax && !taxOptions.some((o) => o.key === tax)) setTax(undefined);
 
   const req = useMemo(() => requirementsFor(selected, tax), [selected, tax]);
   const toggle = (k: string) => setSelected((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]));
@@ -115,7 +115,7 @@ export default function SellerGuide() {
     <div className="mx-auto max-w-6xl space-y-16 md:space-y-24">
       {/* Giriş */}
       <section className="text-center">
-        <span className="text-xs font-semibold uppercase tracking-[0.3em] text-terra-500">Satıcı Rehberi</span>
+        <span className="text-xs font-semibold text-olive-700">Satıcı Rehberi</span>
         <h1 className="mx-auto mt-4 max-w-3xl text-4xl leading-tight text-olive-900 md:text-6xl">
           Buharkent Pazarı&apos;nda <span className="italic text-terra-500">satış yapmak</span> için neler gerekir?
         </h1>
@@ -308,7 +308,7 @@ export default function SellerGuide() {
                   <p className="font-semibold text-olive-900">Belgeleri nasıl alırsın? (Üzerine dokun)</p>
                   <AnimatePresence mode="popLayout">
                     {req.docs.map((d, i) => (
-                      <DocCard key={d.doc.key} doc={d.doc} forList={d.for} index={i} helpText={helpText} />
+                      <DocCard key={d.doc.key} doc={d.doc} forList={d.for} index={i} />
                     ))}
                   </AnimatePresence>
                 </>

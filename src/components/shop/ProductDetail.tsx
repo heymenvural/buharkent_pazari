@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight, BadgeCheck, CalendarDays, Camera, Check, ChevronRight, Clock, MapPin,
   MessageSquare, Minus, Plus, Quote, ShoppingBag, Star, Store, Truck,
@@ -18,10 +17,9 @@ import AskSeller from "@/components/shop/AskSeller";
 import { unitPrice } from "@/lib/units";
 import {
   catalog, discountPct, formatPrice, getCategory, getProduct, getSeller, initials, linesFor,
-  offerReviews, offersFor, productRating, sellerGradient, variantLabels,
+  offersFor, productRating, sellerGradient, variantLabels, type Review,
 } from "@/lib/catalog";
 
-const ease = [0.76, 0, 0.24, 1] as const;
 
 function Stars({ value, size = "h-4 w-4" }: { value: number; size?: string }) {
   return (
@@ -33,7 +31,7 @@ function Stars({ value, size = "h-4 w-4" }: { value: number; size?: string }) {
   );
 }
 
-export default function ProductDetail({ slug, initialSeller }: { slug: string; initialSeller?: string }) {
+export default function ProductDetail({ slug, initialSeller, reviews: allReviews = [] }: { slug: string; initialSeller?: string; reviews?: Review[] }) {
   const product = getProduct(slug)!;
   const router = useRouter();
   const labels = useMemo(() => variantLabels(product.id), [product.id]);
@@ -58,7 +56,7 @@ export default function ProductDetail({ slug, initialSeller }: { slug: string; i
 
   const lines = useMemo(() => linesFor(product.id, label), [product.id, label]);
   const current = lines.find((l) => l.seller.slug === sellerSlug) ?? lines.find((l) => l.variant.stock > 0) ?? lines[0];
-  const reviewsList = current ? offerReviews(current.offer.id) : [];
+  const reviewsList = current ? allReviews.filter((r) => r.offerId === current.offer.id) : [];
   // Üreticinin kendi fotoğrafları varsa onlar, yoksa katalog görselleri, o da yoksa ikon gösterilir
   const ownPhotos = !!current?.offer.images?.length;
   const photos = (ownPhotos ? current!.offer.images! : product.images ?? []).slice(0, 6);
@@ -102,24 +100,15 @@ export default function ProductDetail({ slug, initialSeller }: { slug: string; i
 
       <div className="mt-5 grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
         {/* Galeri */}
-        <div className="lg:sticky lg:top-36 lg:self-start">
+        <div className="lg:sticky lg:top-sticky lg:self-start">
           <div ref={imgRef} className="relative aspect-square overflow-hidden rounded-3xl bg-cream-200">
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={`${current?.seller.slug}-${thumb}`}
-                className="absolute inset-0 grid place-items-center"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              >
+            <span key={`${current?.seller.slug}-${thumb}`} className="anim-fade absolute inset-0 grid place-items-center">
                 {photo ? (
                   <Image src={photo} alt={product.name} fill priority sizes="(max-width: 1024px) 100vw, 600px" className="object-cover" />
                 ) : (
                   <Icon strokeWidth={1} className="h-1/3 w-1/3 text-olive-700/30" />
                 )}
-              </motion.span>
-            </AnimatePresence>
+            </span>
             {current && photo && (
               <span className="absolute bottom-4 left-4 flex items-center gap-1.5 rounded-full bg-cream-50/90 px-3 py-1.5 text-[13px] font-semibold text-olive-900">
                 <Camera className="h-4 w-4" /> {ownPhotos ? current.seller.name : "Temsili fotoğraf"}
@@ -145,7 +134,7 @@ export default function ProductDetail({ slug, initialSeller }: { slug: string; i
         </div>
 
         {/* Bilgi + seçim */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }}>
+        <div>
           {category && (
             <Link href={`/kategori/${category.slug}`} className="inline-block rounded-full bg-olive-500/15 px-3 py-1 text-xs font-semibold text-olive-700">
               {category.name}
@@ -178,14 +167,12 @@ export default function ProductDetail({ slug, initialSeller }: { slug: string; i
                     setLabel(l);
                     setQty(1);
                   }}
-                  className={`relative rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
-                    active ? "text-cream-50" : "border border-sand-400 text-olive-900 hover:border-olive-700"
+                  aria-pressed={active}
+                  className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors ${
+                    active ? "border-olive-700 bg-olive-700 text-cream-50" : "border-sand-400 text-olive-900 hover:border-olive-700"
                   }`}
                 >
-                  {active && (
-                    <motion.span layoutId="detail-variant" className="absolute inset-0 rounded-full bg-olive-700" transition={{ type: "spring", stiffness: 400, damping: 32 }} />
-                  )}
-                  <span className="relative">{l}</span>
+                  {l}
                 </button>
               );
             })}
@@ -276,23 +263,15 @@ export default function ProductDetail({ slug, initialSeller }: { slug: string; i
             </p>
           )}
           {current && <ReportButton offerId={current.offer.id} productName={product.name} sellerName={current.seller.name} />}
-        </motion.div>
+        </div>
       </div>
 
       {/* Seçili üreticinin paneli */}
       {current && (
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current.seller.slug}
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.5, ease }}
-            className="mt-14 md:mt-20"
-          >
+          <div key={current.seller.slug} className="anim-fade mt-14 md:mt-20">
             <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
               <section className="rounded-[2rem] bg-cream-50 p-6 shadow-soft md:p-8">
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-terra-500">Üreticinin anlatımıyla</p>
+                <p className="text-xs font-semibold text-olive-700">Üreticinin anlatımıyla</p>
                 <div className="mt-4 flex gap-3">
                   <Quote className="h-8 w-8 shrink-0 text-sand-400" />
                   <p className="font-display text-xl italic leading-relaxed text-olive-900 md:text-2xl">{current.offer.note}</p>
@@ -321,31 +300,30 @@ export default function ProductDetail({ slug, initialSeller }: { slug: string; i
                 </dl>
               </section>
 
-              <section className="overflow-hidden rounded-[2rem] bg-olive-900 text-cream-50">
-                <div className={`h-28 bg-gradient-to-br ${sellerGradient(current.seller.type)} opacity-80`} />
-                <div className="px-6 pb-7">
-                  <span className={`-mt-10 grid h-20 w-20 place-items-center rounded-full border-4 border-olive-900 bg-gradient-to-br font-display text-2xl ${sellerGradient(current.seller.type)}`}>
+              <section className="rounded-[2rem] border border-sand-300 bg-cream-50 p-6 md:p-8">
+                <div>
+                  <span className="grid h-16 w-16 place-items-center rounded-full bg-olive-700 font-display text-xl text-cream-50">
                     {initials(current.seller.name)}
                   </span>
-                  <h3 className="mt-3 text-2xl">{current.seller.name}</h3>
+                  <h3 className="mt-3 text-2xl text-olive-900">{current.seller.name}</h3>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {current.seller.verified && (
-                      <span className="flex items-center gap-1 rounded-full bg-cream-50/10 px-2.5 py-1 text-xs font-semibold">
+                      <span className="flex items-center gap-1 rounded-full bg-olive-700/10 px-2.5 py-1 text-xs font-semibold text-olive-700">
                         <BadgeCheck className="h-3.5 w-3.5" /> Dernek onaylı
                       </span>
                     )}
-                    <span className="rounded-full bg-cream-50/10 px-2.5 py-1 text-xs font-semibold">{current.seller.type}</span>
+                    <span className="rounded-full bg-cream-200 px-2.5 py-1 text-xs font-semibold text-muted">{current.seller.type}</span>
                   </div>
-                  <div className="mt-4 space-y-1.5 text-sm text-cream-50/75">
+                  <div className="mt-4 space-y-1.5 text-sm text-muted">
                     <p className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {current.seller.village}</p>
                     <p className="flex items-center gap-2"><CalendarDays className="h-4 w-4" /> {current.seller.since}&apos;den beri üretiyor</p>
                   </div>
-                  <p className="mt-5 font-display text-lg italic leading-snug text-sand-300">&ldquo;{current.seller.tagline}&rdquo;</p>
-                  <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-cream-50/70">{current.seller.story[0]}</p>
+                  <p className="mt-5 font-display text-lg italic leading-snug text-olive-900">&ldquo;{current.seller.tagline}&rdquo;</p>
+                  <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-muted">{current.seller.story[0]}</p>
                   <div className="mt-6 flex flex-wrap gap-2">
                     <Link
                       href={`/uretici/${current.seller.slug}`}
-                      className="group inline-flex items-center gap-2 rounded-full bg-cream-50 px-5 py-3 text-sm font-semibold text-olive-900 transition-colors hover:bg-sand-300"
+                      className="group inline-flex items-center gap-2 rounded-full bg-olive-700 px-5 py-3 text-sm font-semibold text-cream-50 transition-colors hover:bg-olive-900"
                     >
                       Hikâyesini ve mağazasını gör
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -383,8 +361,7 @@ export default function ProductDetail({ slug, initialSeller }: { slug: string; i
                 </ul>
               )}
             </section>
-          </motion.div>
-        </AnimatePresence>
+          </div>
       )}
 
       <section className="mt-16 md:mt-24">

@@ -2,14 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { ORG } from "@/lib/legal";
 import { Fraunces, Manrope } from "next/font/google";
 import "./globals.css";
-import SmoothScroll from "@/components/providers/SmoothScroll";
 import AuthProvider from "@/components/providers/AuthProvider";
 import CatalogProvider from "@/components/providers/CatalogProvider";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import CartDrawer from "@/components/cart/CartDrawer";
+import CartDrawer from "@/components/cart/CartDrawerLazy";
+import WelcomeModal from "@/components/home/WelcomeModalLazy";
 import { getCatalogSnapshot } from "@/lib/data/catalog.server";
-import WelcomeModal from "@/components/home/WelcomeModal";
 
 const fraunces = Fraunces({ subsets: ["latin", "latin-ext"], variable: "--font-fraunces", display: "swap" });
 const manrope = Manrope({ subsets: ["latin", "latin-ext"], variable: "--font-manrope", display: "swap" });
@@ -18,7 +17,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#2f3718",
+  themeColor: "#ffffff",
 };
 
 export const metadata: Metadata = {
@@ -49,13 +48,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-screen bg-cream-100 text-ink antialiased">
         <CatalogProvider data={catalogData}>
           <AuthProvider>
-            <SmoothScroll>
-              <Navbar />
-              <CartDrawer />
-              {children}
-              <WelcomeModal />
-              <Footer />
-            </SmoothScroll>
+            <Navbar />
+            <CartDrawer />
+            {children}
+            <WelcomeModal />
+            <Footer />
           </AuthProvider>
         </CatalogProvider>
       </body>

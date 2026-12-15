@@ -11,7 +11,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   }, [error]);
 
   return (
-    <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+    <main className="px-4 pb-20 md:px-8 pt-page">
       <div className="mx-auto flex max-w-lg flex-col items-center rounded-3xl border border-sand-300 bg-cream-50 px-6 py-14 text-center">
         <h1 className="text-3xl text-olive-900">Bir şeyler ters gitti</h1>
         <p className="mt-3 text-muted">

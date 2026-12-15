@@ -62,12 +62,12 @@ export type CatalogProduct = {
   tags: Tag[];
 };
 
-// Sunucudan istemciye gönderilen, düz (serileştirilebilir) veri
+// Sunucudan istemciye gönderilen, düz (serileştirilebilir) veri.
+// Yorumlar burada yok: her sayfaya gönderilmesin diye sadece ürün ve üretici sayfalarında ayrıca yüklenir.
 export type CatalogData = {
   products: Omit<CatalogProduct, "icon">[];
   sellers: Seller[];
   offers: Offer[];
-  reviews: Review[];
 };
 
 /* ---------- Sabit kategoriler ---------- */
@@ -90,7 +90,6 @@ export const iconMap: Record<string, LucideIcon> = {
 export let catalog: CatalogProduct[] = [];
 export let sellers: Seller[] = [];
 export let offers: Offer[] = [];
-export let reviewsData: Review[] = [];
 let lastData: CatalogData | null = null;
 
 export function hydrateCatalog(data: CatalogData) {
@@ -99,7 +98,6 @@ export function hydrateCatalog(data: CatalogData) {
   catalog = data.products.map((p) => ({ ...p, icon: iconMap[p.iconKey] ?? Package }));
   sellers = data.sellers;
   offers = data.offers;
-  reviewsData = data.reviews;
 }
 
 /* ---------- Yardımcılar ---------- */
@@ -113,7 +111,6 @@ export const getProduct = (slug: string) => catalog.find((p) => p.slug === slug)
 export const getProductById = (id: string) => catalog.find((p) => p.id === id);
 export const offersFor = (productId: string) => offers.filter((o) => o.productId === productId);
 export const sellerOffers = (sellerId: string) => offers.filter((o) => o.sellerId === sellerId);
-export const offerReviews = (offerId: string) => reviewsData.filter((r) => r.offerId === offerId);
 
 export const initials = (n: string) =>
   n
@@ -123,7 +120,7 @@ export const initials = (n: string) =>
     .join("");
 
 export const sellerGradient = (type: SellerType) =>
-  type === "Kadın Girişimci" ? "from-fig-600 to-[#3f1f2c]" : "from-olive-500 to-olive-900";
+  type === "Kadın Girişimci" ? "from-olive-500 to-olive-700" : "from-olive-500 to-olive-700";
 
 export const discountPct = (price: number, oldPrice?: number) =>
   oldPrice && oldPrice > price ? Math.round((1 - price / oldPrice) * 100) : 0;

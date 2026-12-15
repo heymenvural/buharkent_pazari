@@ -1,18 +1,22 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Plus, Star } from "lucide-react";
 import { useCart } from "@/store/cart";
 import { flyToCart } from "@/lib/flyToCart";
-import QuickAddModal from "@/components/shop/QuickAddModal";
 import ProductImage from "@/components/shop/ProductImage";
 import { formatPrice, priceInfo, productRating, type CatalogProduct, type Line } from "@/lib/catalog";
+
+// Hızlı ekleme penceresi ilk tıklamada yüklenir: kart listeleri hafif kalır
+const QuickAddModal = dynamic(() => import("@/components/shop/QuickAddModal"), { ssr: false });
 
 export default function ProductCard({ product }: { product: CatalogProduct }) {
   const imgRef = useRef<HTMLAnchorElement>(null);
   const add = useCart((s) => s.add);
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   const info = priceInfo(product.id);
   const { rating, reviews } = productRating(product.id);
@@ -67,7 +71,10 @@ export default function ProductCard({ product }: { product: CatalogProduct }) {
             {info.sellerCount > 1 && <span className="ml-1 text-sm text-muted">&apos;den</span>}
           </span>
           <button
-            onClick={() => setOpen(true)}
+            onClick={() => {
+              setMounted(true);
+              setOpen(true);
+            }}
             aria-label={`${product.name} sepete ekle`}
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-olive-700 text-cream-50 transition-colors hover:bg-olive-900"
           >
@@ -76,7 +83,7 @@ export default function ProductCard({ product }: { product: CatalogProduct }) {
         </div>
       </div>
 
-      <QuickAddModal product={product} open={open} onClose={() => setOpen(false)} onAdd={handleAdd} />
+      {mounted && <QuickAddModal product={product} open={open} onClose={() => setOpen(false)} onAdd={handleAdd} />}
     </article>
   );
 }

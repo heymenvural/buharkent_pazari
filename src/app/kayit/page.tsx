@@ -14,7 +14,7 @@ export default async function RegisterPage({ searchParams }: Props) {
   const next = safeNext(sp.next);
   if (await auth()) redirect(next);
   return (
-    <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+    <main className="px-4 pb-20 md:px-8 pt-page">
       <AuthShell title="Aramıza katıl" subtitle="Müşteri olarak alışveriş yap ya da üretici olarak başvur.">
         <RegisterSwitch next={next} initialTab={sp.tip === "uretici" ? "uretici" : "musteri"} />
       </AuthShell>

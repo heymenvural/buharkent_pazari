@@ -51,7 +51,7 @@ export default async function ReportsPage() {
   });
 
   return (
-    <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+    <main className="px-4 pb-20 md:px-8 pt-page">
       <AdminNav active="/yonetim/bildirimler" counts={counts} />
       <ReportsAdmin items={items} />
     </main>

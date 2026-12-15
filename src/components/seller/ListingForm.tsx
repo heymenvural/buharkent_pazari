@@ -129,7 +129,7 @@ export default function ListingForm({ products, types, initial }: { products: Pi
                   <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
                   <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ürün ara..." className={`${inputCls()} pl-12`} />
                 </label>
-                <div className="mt-3 grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2" data-lenis-prevent>
+                <div className="mt-3 grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">
                   {filtered.map((p) => {
                     const on = productId === p.id;
                     return (

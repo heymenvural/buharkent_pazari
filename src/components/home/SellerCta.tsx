@@ -34,7 +34,7 @@ export default function SellerCta() {
 
       <div className="relative grid gap-12 lg:grid-cols-2 lg:gap-16">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.3em] text-terra-500">Üretici Ol</span>
+          <span className="text-xs font-semibold text-sand-300">Üretici Ol</span>
           <h1 className="mt-4 text-4xl leading-[1.1] md:text-6xl">
             {["Buharkent'te", "üretiyorsan,", "sıra", "sende."].map((w, i) => (
               <span key={i} className="mr-[0.25em] inline-block overflow-hidden pb-1 align-bottom">

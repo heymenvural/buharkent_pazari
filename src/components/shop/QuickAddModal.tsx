@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, BadgeCheck, Clock, MapPin, Minus, Plus, ShoppingBag, Star, Truck, X } from "lucide-react";
-import { useLenis } from "lenis/react";
+import { useScrollLock } from "@/lib/scrollLock";
 import { formatPrice, initials, linesFor, sellerGradient, variantLabels, type CatalogProduct, type Line } from "@/lib/catalog";
 
 const ease = [0.76, 0, 0.24, 1] as const;
@@ -26,24 +26,28 @@ export default function QuickAddModal({
   const lines = useMemo(() => linesFor(product.id, label), [product.id, label]);
   const [selected, setSelected] = useState("");
   const [qty, setQty] = useState(1);
-  const lenis = useLenis();
   const Icon = product.icon;
 
   const current = lines.find((l) => l.offer.id === selected) ?? lines.find((l) => l.variant.stock > 0);
   const maxQty = Math.min(current?.variant.stock ?? 1, 99);
 
-  useEffect(() => {
+  useScrollLock(open);
+
+  // Pencere her açıldığında ve miktar değiştiğinde seçim sıfırlanır (efekt yerine render sırasında)
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (open) {
       setLabel(labels[0]);
       setQty(1);
-      lenis?.stop();
-    } else lenis?.start();
-  }, [open, labels, lenis]);
-
-  useEffect(() => {
+    }
+  }
+  const [prevLines, setPrevLines] = useState(lines);
+  if (lines !== prevLines) {
+    setPrevLines(lines);
     setSelected("");
     setQty(1);
-  }, [lines]);
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -78,7 +82,7 @@ export default function QuickAddModal({
               </button>
             </div>
 
-            <div data-lenis-prevent className="flex-1 overflow-y-auto p-5">
+            <div className="flex-1 overflow-y-auto p-5">
               <p className="text-sm font-semibold text-ink">Miktar seçin</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {labels.map((l) => {

@@ -22,7 +22,7 @@ export default async function MyOrdersPage() {
   const orders = await Order.find(trusted({ $or: or })).sort({ createdAt: -1 }).limit(100).lean();
 
   return (
-    <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+    <main className="px-4 pb-20 md:px-8 pt-page">
       <div className="mx-auto max-w-4xl">
         <Link href="/hesabim" className="inline-flex items-center gap-1.5 text-sm font-semibold text-olive-700"><ArrowLeft className="h-4 w-4" /> Hesabım</Link>
         <h1 className="mt-3 text-4xl text-olive-900 md:text-5xl">Siparişlerim</h1>

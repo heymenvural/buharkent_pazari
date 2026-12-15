@@ -4,18 +4,16 @@ import ProductImage from "@/components/shop/ProductImage";
 import Image from "next/image";
 import AskSeller from "@/components/shop/AskSeller";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { BadgeCheck, CalendarDays, ChevronRight, MapPin, Package, Quote, ShieldCheck, Sprout, Star, Truck } from "lucide-react";
+import { BadgeCheck, CalendarDays, ChevronRight, MapPin, Package, Quote, ShieldCheck, Star, Truck } from "lucide-react";
 import {
-  formatPrice, getProductById, getSellerBySlug, initials, offerReviews, sellerGradient, sellerOffers,
+  formatPrice, getProductById, getSellerBySlug, initials, sellerGradient, sellerOffers, type Review,
 } from "@/lib/catalog";
 
-const ease = [0.76, 0, 0.24, 1] as const;
 
-export default function SellerProfile({ slug }: { slug: string }) {
+export default function SellerProfile({ slug, reviews: allReviews = [] }: { slug: string; reviews?: Review[] }) {
   const seller = getSellerBySlug(slug)!;
   const list = sellerOffers(seller.id);
-  const reviews = list.flatMap((o) => offerReviews(o.id).map((r) => ({ ...r, product: getProductById(o.productId)! })));
+  const reviews = list.flatMap((o) => allReviews.filter((r) => r.offerId === o.id).map((r) => ({ ...r, product: getProductById(o.productId)! })));
   const totalReviews = list.reduce((a, o) => a + o.reviews, 0);
 
   return (
@@ -27,37 +25,24 @@ export default function SellerProfile({ slug }: { slug: string }) {
       </nav>
 
       {/* Kapak */}
-      <motion.div
-        className={`relative mt-5 h-44 overflow-hidden rounded-[2rem] bg-gradient-to-br md:h-64 ${sellerGradient(seller.type)}`}
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.8, ease }}
+      <div
+        className={`relative mt-5 h-36 overflow-hidden rounded-[2rem] md:h-56 ${seller.cover ? "bg-cream-200" : "bg-gradient-to-br from-olive-500/15 to-olive-700/30"}`}
       >
         {seller.cover && <Image src={seller.cover} alt="" fill priority sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover" />}
-        <motion.span
-          className="absolute -bottom-10 right-6 text-cream-50/15"
-          animate={{ rotate: [-6, 4, -6], y: [0, -10, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <Sprout className="h-56 w-56 md:h-72 md:w-72" strokeWidth={0.8} />
-        </motion.span>
-      </motion.div>
+      </div>
 
       {/* Profil */}
       <div className="px-2 md:px-8">
-        <motion.span
+        <span
           className={`relative z-10 -mt-14 grid h-28 w-28 place-items-center overflow-hidden rounded-full border-4 border-cream-100 bg-gradient-to-br font-display text-4xl text-cream-50 shadow-soft ${sellerGradient(seller.type)}`}
-          initial={{ scale: 0.5, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.3, type: "spring", stiffness: 200, damping: 15 }}
         >
           {seller.avatar ? (
             <Image src={seller.avatar} alt={seller.name} width={112} height={112} className="h-full w-full rounded-full object-cover" />
           ) : (
             initials(seller.name)
           )}
-        </motion.span>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.6 }}>
+        </span>
+        <div>
           <h1 className="mt-4 text-4xl text-olive-900 md:text-5xl">{seller.name}</h1>
           <div className="mt-3 flex flex-wrap gap-2">
             {seller.verified && (
@@ -65,7 +50,7 @@ export default function SellerProfile({ slug }: { slug: string }) {
                 <BadgeCheck className="h-3.5 w-3.5" /> Dernek onaylı üretici
               </span>
             )}
-            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${seller.type === "Kadın Girişimci" ? "bg-fig-600/10 text-fig-600" : "bg-olive-500/15 text-olive-700"}`}>
+            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${seller.type === "Kadın Girişimci" ? "bg-cream-200 text-muted" : "bg-olive-500/15 text-olive-700"}`}>
               {seller.type}
             </span>
             {seller.badges?.map((b) => (
@@ -84,44 +69,36 @@ export default function SellerProfile({ slug }: { slug: string }) {
             )}
           </div>
           <AskSeller number={seller.whatsapp} sellerName={seller.name} className="mt-5" />
-        </motion.div>
+        </div>
       </div>
 
       <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
         {/* Hikâye */}
-        <motion.section
-          className="rounded-[2rem] bg-olive-900 p-7 text-cream-50 md:p-9 lg:sticky lg:top-36 lg:self-start"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease }}
+        <section
+          className="rounded-[2rem] border border-sand-300 bg-cream-50 p-7 md:p-9 lg:sticky lg:top-sticky lg:self-start"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-terra-500">Hikâyemiz</p>
-          <Quote className="mt-5 h-8 w-8 text-sand-300/50" />
-          <p className="mt-2 font-display text-2xl italic leading-snug text-sand-300">{seller.tagline}</p>
-          <div className="mt-6 space-y-4 text-sm leading-relaxed text-cream-50/75 md:text-base">
+          <p className="text-xs font-semibold text-olive-700">Hikâyemiz</p>
+          <Quote className="mt-5 h-8 w-8 text-sand-400" />
+          <p className="mt-2 font-display text-2xl italic leading-snug text-olive-900">{seller.tagline}</p>
+          <div className="mt-6 space-y-4 text-sm leading-relaxed text-muted md:text-base">
             {seller.story.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
           </div>
-          <p className="mt-6 text-sm font-semibold">— {seller.owner}</p>
-        </motion.section>
+          <p className="mt-6 text-sm font-semibold text-ink">— {seller.owner}</p>
+        </section>
 
         {/* Ürünler */}
         <section>
           <h2 className="text-2xl text-olive-900 md:text-3xl">Ürünleri</h2>
           <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 md:gap-x-5">
-            {list.map((o, i) => {
+            {list.map((o) => {
               const p = getProductById(o.productId)!;
               const Icon = p.icon;
               const min = Math.min(...o.variants.map((v) => v.price));
               return (
-                <motion.div
+                <div
                   key={o.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: (i % 3) * 0.07, duration: 0.6 }}
                 >
                   <Link href={`/urun/${p.slug}?uretici=${seller.slug}`} className="group block">
                     <ProductImage src={o.images?.[0] ?? p.images?.[0]} icon={Icon} alt={p.name} className="aspect-[4/3] rounded-2xl" />
@@ -132,7 +109,7 @@ export default function SellerProfile({ slug }: { slug: string }) {
                       <span className="ml-1 text-xs text-muted">&apos;den başlayan</span>
                     </span>
                   </Link>
-                </motion.div>
+                </div>
               );
             })}
           </div>

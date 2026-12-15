@@ -181,6 +181,26 @@ export async function setListingActive(id: string, active: boolean): Promise<Res
   return { ok: true, status: listing.status };
 }
 
+/** Formu açmadan tek bir seçeneğin stoğunu günceller (onay gerektirmez) */
+export async function setVariantStock(id: string, variantId: string, stock: number): Promise<Result> {
+  const me = await requireSeller();
+  if (!me) return fail("Bu işlem için onaylı üretici olarak giriş yapmalısın.");
+  if (!isValidObjectId(id) || !isValidObjectId(variantId)) return fail("Geçersiz istek.");
+  if (!Number.isInteger(stock) || stock < 0 || stock > 100_000) return fail("Stok 0 ile 100.000 arasında bir sayı olmalı.");
+
+  const listing = await Listing.findOne({ _id: id, seller: me.userId });
+  if (!listing) return fail("Ürün bulunamadı.");
+  if (listing.locked) return fail("Bu ürün yönetim tarafından kaldırıldı.");
+  const variant = listing.variants.find((v) => v._id.toString() === variantId);
+  if (!variant) return fail("Seçenek bulunamadı.");
+
+  variant.stock = stock;
+  await listing.save();
+  updateTag("catalog");
+  revalidatePath("/panel");
+  return { ok: true };
+}
+
 /* ---------- Mağaza bilgileri ---------- */
 export async function updateShop(input: unknown): Promise<Result> {
   const me = await requireSeller();

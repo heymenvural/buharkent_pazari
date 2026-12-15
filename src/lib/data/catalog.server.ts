@@ -10,9 +10,10 @@ import type { DocKey } from "@/lib/compliance";
 import { toWaNumber } from "@/lib/whatsapp";
 import { productPhotos } from "@/lib/stockPhotos";
 import { getDemoMode } from "@/lib/demo.server";
-import { hydrateCatalog, type CatalogData, type SellerType } from "@/lib/catalog";
+import { hydrateCatalog, type CatalogData, type Review as CatalogReview, type SellerType } from "@/lib/catalog";
 
-const empty: CatalogData = { products: [], sellers: [], offers: [], reviews: [] };
+type FullCatalog = CatalogData & { reviews: CatalogReview[] };
+const empty: FullCatalog = { products: [], sellers: [], offers: [], reviews: [] };
 
 const monthYear = (d: Date) => {
   const s = d.toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
@@ -32,7 +33,7 @@ const BADGE: Partial<Record<DocKey, string>> = {
 const typeLabel = (t: string): SellerType =>
   t === "kadin-girisimci" ? "Kadın Girişimci" : t === "genc-ciftci" ? "Genç Çiftçi" : "Üretici";
 
-async function load(): Promise<CatalogData> {
+async function load(): Promise<FullCatalog> {
   await connectDB();
   const demo = await getDemoMode();
   const [products, allListings, allProfiles, reviews, docs] = await Promise.all([
@@ -141,7 +142,7 @@ async function load(): Promise<CatalogData> {
 
 const cached = unstable_cache(load, ["catalog-snapshot-v5"], { revalidate: 60, tags: ["catalog"] });
 
-export async function getCatalogSnapshot(): Promise<CatalogData> {
+async function getFull(): Promise<FullCatalog> {
   try {
     return await cached();
   } catch (e) {
@@ -149,6 +150,18 @@ export async function getCatalogSnapshot(): Promise<CatalogData> {
     console.error("catalog load error", e);
     return empty;
   }
+}
+
+/** Her sayfada tarayıcıya gönderilen katalog (yorumlar hariç) */
+export async function getCatalogSnapshot(): Promise<CatalogData> {
+  const { products, sellers, offers } = await getFull();
+  return { products, sellers, offers };
+}
+
+/** Verilen ilanlara ait yayınlanmış yorumlar (yeniden eskiye) */
+export async function getReviews(offerIds: string[]): Promise<CatalogReview[]> {
+  const ids = new Set(offerIds);
+  return (await getFull()).reviews.filter((r) => ids.has(r.offerId));
 }
 
 // Sunucu bileşenlerinde (sayfa, metadata) katalog fonksiyonlarını kullanmadan önce çağrılır

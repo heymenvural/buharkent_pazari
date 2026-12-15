@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Eye, HandCoins, Leaf, Users } from "lucide-react";
 import Counter from "@/components/ui/Counter";
 import Story from "@/components/home/Story";
+import PresidentNote from "@/components/pages/PresidentNote";
 import { catalog, categories, sellers } from "@/lib/catalog";
 
 const ease = [0.76, 0, 0.24, 1] as const;
@@ -28,7 +29,7 @@ export default function About() {
     <div className="mx-auto max-w-7xl space-y-20 md:space-y-28">
       {/* Giriş */}
       <section>
-        <span className="text-xs font-semibold uppercase tracking-[0.3em] text-terra-500">Hakkımızda</span>
+        <span className="text-xs font-semibold text-olive-700">Hakkımızda</span>
         <h1 className="mt-3 max-w-4xl text-5xl leading-[1.02] text-olive-900 md:text-7xl">
           {["Buharkent'in", "emeği,"].map((w, i) => (
             <span key={i} className="mr-[0.22em] inline-block overflow-hidden pb-1 align-bottom">
@@ -68,17 +69,19 @@ export default function About() {
         </div>
       </section>
 
+      <PresidentNote />
+
       <Story />
 
       {/* Dernek */}
-      <section className="grid gap-8 rounded-[2rem] bg-olive-900 p-7 text-cream-50 md:p-14 lg:grid-cols-2 lg:gap-16">
+      <section className="grid gap-8 rounded-[2rem] border border-sand-300 bg-cream-50 p-7 text-ink md:p-14 lg:grid-cols-2 lg:gap-16">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.3em] text-terra-500">Biz kimiz?</span>
+          <span className="text-xs font-semibold text-olive-700">Biz kimiz?</span>
           <h2 className="mt-3 text-4xl leading-tight md:text-5xl">
-            Buharkent Yerel <span className="italic text-sand-300">Eylem Grubu</span>
+            Buharkent Yerel <span className="italic">Eylem Grubu</span>
           </h2>
         </div>
-        <div className="space-y-4 leading-relaxed text-cream-50/80">
+        <div className="space-y-4 leading-relaxed text-muted">
           <p>
             Buharkent Yerel Eylem Grubu Derneği (BUHARYEG), kırsal kalkınmayı yerel ortaklıklarla destekleyen bir
             dernektir. IPARD III programının LEADER yaklaşımıyla, yerel halkın kendi kalkınma önceliklerini belirlemesini

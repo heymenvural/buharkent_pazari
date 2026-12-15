@@ -20,7 +20,7 @@ export default async function LoginPage({ searchParams }: Props) {
   if (await auth()) redirect(next);
 
   return (
-    <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+    <main className="px-4 pb-20 md:px-8 pt-page">
       <AuthShell title="Tekrar hoş geldin" subtitle="Hesabına giriş yap.">
         <LoginForm
           next={next}

@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { useSession } from "next-auth/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, ArrowLeft, Banknote, Landmark, Loader2, Lock, ShieldCheck } from "lucide-react";
-import { useLenis } from "lenis/react";
 import { useCart, selectTotal, type CartItem } from "@/store/cart";
 import { formatPrice, offers, sellers } from "@/lib/catalog";
 import { shippingForPart } from "@/lib/orders";
@@ -69,10 +68,13 @@ function Card({ title, step, children }: { title: string; step: string; children
   );
 }
 
+const noopSubscribe = () => () => {};
+
 export default function CheckoutForm() {
   const router = useRouter();
   const { data: session } = useSession();
-  const [mounted, setMounted] = useState(false);
+  // Sepet tarayıcıda saklanıyor: sunucuda boş, tarayıcıda dolu
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [form, setForm] = useState<CheckoutInput>(initial);
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
@@ -83,9 +85,6 @@ export default function CheckoutForm() {
   const subtotal = useCart(selectTotal);
   const clear = useCart((s) => s.clear);
   const patch = useCart((s) => s.patch);
-  const lenis = useLenis();
-
-  useEffect(() => setMounted(true), []);
 
   // Giriş yapmış kullanıcının adı ve e-postası hazır gelsin
   const [prefilled, setPrefilled] = useState(false);
@@ -133,7 +132,7 @@ export default function CheckoutForm() {
         if (!next[k]) next[k] = iss.message;
       });
       setErrors(next);
-      lenis?.scrollTo(0, { duration: 1 });
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
@@ -156,7 +155,7 @@ export default function CheckoutForm() {
         else patch(id, { ...(f.price !== undefined ? { price: f.price } : {}), ...(f.maxQty !== undefined ? { maxQty: f.maxQty } : {}) });
       });
       setErrors(res.errors ?? { form: "Sipariş oluşturulamadı." });
-      lenis?.scrollTo(0, { duration: 1 });
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
@@ -296,9 +295,9 @@ export default function CheckoutForm() {
           </Card>
         </form>
 
-        <aside className="lg:sticky lg:top-36 lg:self-start">
+        <aside className="lg:sticky lg:top-sticky lg:self-start">
           <motion.div
-            className="rounded-[1.75rem] bg-olive-900 p-5 text-cream-50 md:p-7"
+            className="rounded-[1.75rem] border border-sand-300 bg-cream-50 p-5 text-ink md:p-7"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15, duration: 0.7, ease }}
@@ -307,37 +306,37 @@ export default function CheckoutForm() {
 
             <div className="mt-5 space-y-4">
               {groups.map((g) => (
-                <div key={g.key} className="rounded-2xl bg-cream-50/5 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sand-300">{g.seller}</p>
+                <div key={g.key} className="rounded-2xl bg-cream-100 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-olive-700">{g.seller}</p>
                   <ul className="mt-3 space-y-2 text-sm">
                     {g.list.map((i) => (
                       <li key={i.id} className="flex justify-between gap-3">
-                        <span className="text-cream-50/80">
-                          {i.qty} × {i.name} <span className="text-cream-50/50">({i.unit})</span>
+                        <span className="text-muted">
+                          {i.qty} × {i.name} <span className="text-muted">({i.unit})</span>
                         </span>
                         <span className="shrink-0">{formatPrice(i.qty * i.price)}</span>
                       </li>
                     ))}
-                    <li className="flex justify-between gap-3 border-t border-cream-50/10 pt-2 text-cream-50/60">
+                    <li className="flex justify-between gap-3 border-t border-sand-300 pt-2 text-muted">
                       <span>Kargo</span>
-                      <span className={g.shipping === 0 ? "font-semibold text-sand-300" : ""}>
+                      <span className={g.shipping === 0 ? "font-semibold text-olive-700" : ""}>
                         {g.shipping === 0 ? "Ücretsiz" : formatPrice(g.shipping)}
                       </span>
                     </li>
                     {g.missing > 0 && (
-                      <li className="text-xs text-sand-300">Bu üreticiden {formatPrice(g.missing)} daha eklersen kargo ücretsiz.</li>
+                      <li className="text-xs text-olive-700">Bu üreticiden {formatPrice(g.missing)} daha eklersen kargo ücretsiz.</li>
                     )}
                   </ul>
                 </div>
               ))}
             </div>
 
-            <div className="mt-6 space-y-2 border-t border-cream-50/10 pt-5 text-sm">
-              <div className="flex justify-between text-cream-50/70">
+            <div className="mt-6 space-y-2 border-t border-sand-300 pt-5 text-sm">
+              <div className="flex justify-between text-muted">
                 <span>Ara toplam</span>
                 <span>{formatPrice(subtotal)}</span>
               </div>
-              <div className="flex justify-between text-cream-50/70">
+              <div className="flex justify-between text-muted">
                 <span>Kargo ({groups.length} üretici)</span>
                 <span>{shipping === 0 ? "Ücretsiz" : formatPrice(shipping)}</span>
               </div>
@@ -352,11 +351,11 @@ export default function CheckoutForm() {
               type="submit"
               form="checkout-form"
               disabled={loading}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-terra-500 py-4 font-semibold transition-colors hover:bg-terra-600 disabled:opacity-60"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-olive-700 py-4 font-semibold text-cream-50 transition-colors hover:bg-olive-900 disabled:opacity-60"
             >
               {loading && <Loader2 className="h-5 w-5 animate-spin" />} Siparişi Onayla
             </button>
-            <p className="mt-3 flex items-center justify-center gap-2 text-xs text-cream-50/50">
+            <p className="mt-3 flex items-center justify-center gap-2 text-xs text-muted">
               <ShieldCheck className="h-4 w-4" /> Bilgilerin güvenle korunur
             </p>
           </motion.div>

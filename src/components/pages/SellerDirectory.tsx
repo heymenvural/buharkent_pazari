@@ -28,7 +28,7 @@ export default function SellerDirectory() {
 
   return (
     <div className="mx-auto max-w-7xl">
-      <span className="text-xs font-semibold uppercase tracking-[0.3em] text-terra-500">Üreticilerimiz</span>
+      <span className="text-xs font-semibold text-olive-700">Üreticilerimiz</span>
       <h1 className="mt-3 max-w-3xl text-4xl leading-[1.1] text-olive-900 md:text-6xl">
         Her ürünün arkasında <span className="italic text-terra-500">bir yüz var.</span>
       </h1>

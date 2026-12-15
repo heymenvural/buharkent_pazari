@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function FaqPage() {
   return (
-    <main className="pt-[132px] md:pt-[110px]">
+    <main className="pt-page">
       <Faq />
     </main>
   );

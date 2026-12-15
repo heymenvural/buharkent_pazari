@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Flag, Loader2, X } from "lucide-react";
 import { reportListing } from "@/app/actions/report";
 import { REPORT_REASONS } from "@/lib/reports";
 import Turnstile from "@/components/ui/Turnstile";
 
-const ease = [0.76, 0, 0.24, 1] as const;
 
 export default function ReportButton({ offerId, productName, sellerName }: { offerId: string; productName: string; sellerName: string }) {
   const [open, setOpen] = useState(false);
@@ -60,26 +58,16 @@ export default function ReportButton({ offerId, productName, sellerName }: { off
         <Flag className="h-4 w-4" /> Bu ürünü bildir
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className="fixed inset-0 z-[90] flex items-end justify-center p-0 sm:items-center sm:p-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+      {open && (
+          <div
+            className="anim-fade fixed inset-0 z-[90] flex items-end justify-center p-0 sm:items-center sm:p-4"
             role="dialog"
             aria-modal="true"
             aria-labelledby="report-title"
-            data-lenis-prevent
+           
           >
-            <div className="absolute inset-0 bg-ink/60 backdrop-blur-sm" onClick={close} />
-            <motion.div
-              className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-[1.75rem] bg-cream-50 p-6 shadow-2xl sm:rounded-[1.75rem] md:p-8"
-              initial={{ y: 60, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 40, opacity: 0 }}
-              transition={{ duration: 0.45, ease }}
-            >
+            <div className="absolute inset-0 bg-ink/50" onClick={close} />
+            <div className="anim-pop relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-[1.75rem] bg-cream-50 p-6 shadow-2xl sm:rounded-[1.75rem] md:p-8">
               <button onClick={close} aria-label="Kapat" className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full hover:bg-cream-200">
                 <X className="h-5 w-5" />
               </button>
@@ -126,10 +114,9 @@ export default function ReportButton({ offerId, productName, sellerName }: { off
                   </button>
                 </>
               )}
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
     </>
   );
 }

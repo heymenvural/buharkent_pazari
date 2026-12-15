@@ -6,6 +6,7 @@ import { User } from "@/models/User";
 import { SellerProfile } from "@/models/SellerProfile";
 import { SellerDocument } from "@/models/SellerDocument";
 import { maskIban } from "@/lib/iban";
+import HelpButton from "@/components/seller/HelpButton";
 import ApplicationView, { type ApplicationData } from "@/components/seller/ApplicationView";
 
 export const metadata: Metadata = { title: "Başvurum", robots: { index: false } };
@@ -41,8 +42,9 @@ export default async function ApplicationPage() {
   };
 
   return (
-    <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+    <main className="px-4 pb-20 md:px-8 pt-page">
       <ApplicationView data={data} />
+      <HelpButton topic="başvurum ve belgelerim" />
     </main>
   );
 }

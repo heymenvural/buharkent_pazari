@@ -81,7 +81,7 @@ export default function StallSheet({ stall, onClose }: { stall: StallInfo | null
       {stall && (
         <motion.aside
           key={stall.key}
-          data-lenis-prevent
+         
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}

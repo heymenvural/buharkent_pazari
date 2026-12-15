@@ -6,6 +6,7 @@ import { Listing } from "@/models/Listing";
 import { Product } from "@/models/Product";
 import { PRODUCT_TYPES } from "@/lib/compliance";
 import { parseLabel } from "@/lib/units";
+import HelpButton from "@/components/seller/HelpButton";
 import ListingForm, { type ListingInitial, type PickProduct } from "@/components/seller/ListingForm";
 
 export const metadata: Metadata = { title: "Ürün", robots: { index: false } };
@@ -35,8 +36,9 @@ export default async function ListingPage({ params }: Props) {
         pending: !p.active,
       }));
     return (
-      <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+      <main className="px-4 pb-20 md:px-8 pt-page">
         <ListingForm products={products} types={types} />
+        <HelpButton topic="ürün ekleme" />
       </main>
     );
   }
@@ -72,8 +74,9 @@ export default async function ListingPage({ params }: Props) {
   };
 
   return (
-    <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+    <main className="px-4 pb-20 md:px-8 pt-page">
       <ListingForm products={[]} types={types} initial={initial} />
+      <HelpButton topic="ürün düzenleme" />
     </main>
   );
 }

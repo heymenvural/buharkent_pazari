@@ -27,6 +27,7 @@ export default async function PanelPage() {
     minPrice: Math.min(...l.variants.map((v) => v.price)),
     stock: l.variants.reduce((a, v) => a + v.stock, 0),
     variants: [...l.variants].sort((a, b) => a.size - b.size).map((v) => v.label),
+    stocks: [...l.variants].sort((a, b) => a.size - b.size).map((v) => ({ id: v._id.toString(), label: v.label, stock: v.stock })),
   }));
 
   const shop: PanelShop = {
@@ -67,7 +68,7 @@ export default async function PanelPage() {
   const stats = { year: Math.round(agg.year * 100) / 100, month: Math.round(agg.month * 100) / 100, count: agg.count, limit: limit ? { ...limit } : null };
 
   return (
-    <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+    <main className="px-4 pb-20 md:px-8 pt-page">
       <Suspense>
         <SellerPanel listings={items} shop={shop} orders={orders} stats={stats} />
       </Suspense>

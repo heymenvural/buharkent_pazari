@@ -91,7 +91,7 @@ const sections: Section[] = [
 
 export default function DistanceSalesPage() {
   return (
-    <main className="px-4 pb-20 pt-[164px] md:px-8 md:pt-[150px]">
+    <main className="px-4 pb-20 md:px-8 pt-page">
       <LegalPage
         current="/mesafeli-satis"
         title="Mesafeli Satış Sözleşmesi"

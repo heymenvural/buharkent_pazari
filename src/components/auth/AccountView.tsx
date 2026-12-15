@@ -26,24 +26,24 @@ export default function AccountView({ name, email, role }: { name: string; email
   return (
     <div className="mx-auto max-w-5xl">
       <motion.div
-        className="flex flex-col gap-6 rounded-[2rem] bg-olive-900 p-7 text-cream-50 md:flex-row md:items-center md:justify-between md:p-10"
+        className="flex flex-col gap-6 rounded-[2rem] border border-sand-300 bg-cream-50 p-7 text-ink md:flex-row md:items-center md:justify-between md:p-10"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease }}
       >
         <div className="flex items-center gap-5">
-          <span className="grid h-20 w-20 place-items-center rounded-full bg-terra-500 font-display text-3xl">{initials}</span>
+          <span className="grid h-20 w-20 place-items-center rounded-full bg-olive-700 font-display text-3xl text-cream-50">{initials}</span>
           <div>
-            <p className="text-sm text-cream-50/60">Hoş geldin</p>
+            <p className="text-sm text-muted">Hoş geldin</p>
             <h1 className="text-3xl md:text-4xl">{name}</h1>
-            <p className="mt-1 text-sm text-cream-50/70">
-              {email} · <span className="font-semibold text-sand-300">{roleLabel[role]}</span>
+            <p className="mt-1 text-sm text-muted">
+              {email} · <span className="font-semibold text-olive-700">{roleLabel[role]}</span>
             </p>
           </div>
         </div>
         <button
           onClick={() => signOut({ redirectTo: "/" })}
-          className="inline-flex items-center justify-center gap-2 self-start rounded-full border border-cream-50/30 px-5 py-3 text-sm font-semibold transition-colors hover:bg-cream-50/10 md:self-auto"
+          className="inline-flex items-center justify-center gap-2 self-start rounded-full border border-sand-300 px-5 py-3 text-sm font-semibold transition-colors hover:bg-cream-200 md:self-auto"
         >
           <LogOut className="h-4 w-4" /> Çıkış yap
         </button>

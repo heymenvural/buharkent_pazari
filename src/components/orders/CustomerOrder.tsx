@@ -152,16 +152,16 @@ export default function CustomerOrder({ order, isNew, token }: { order: OrderVie
       })}
 
       {/* Özet */}
-      <section className="grid gap-4 rounded-[2rem] bg-olive-900 p-5 text-cream-50 md:grid-cols-2 md:p-7">
+      <section className="grid gap-4 rounded-[2rem] border border-sand-300 bg-cream-50 p-5 text-ink md:grid-cols-2 md:p-7">
         <div>
-          <p className="flex items-center gap-2 text-sm text-cream-50/60"><MapPin className="h-4 w-4" /> Teslimat adresi</p>
+          <p className="flex items-center gap-2 text-sm text-muted"><MapPin className="h-4 w-4" /> Teslimat adresi</p>
           <p className="mt-1">{order.customer.name} · {order.customer.phone}</p>
-          <p className="text-cream-50/80">{order.address.address}, {order.address.district} / {order.address.city}</p>
-          {order.note && <p className="mt-2 text-sm text-cream-50/60">Not: {order.note}</p>}
+          <p className="text-muted">{order.address.address}, {order.address.district} / {order.address.city}</p>
+          {order.note && <p className="mt-2 text-sm text-muted">Not: {order.note}</p>}
         </div>
         <div className="space-y-1 text-sm md:text-right">
-          <p className="text-cream-50/60">Ödeme: {order.payment === "havale" ? "Havale / EFT (üreticiye doğrudan)" : "Kapıda ödeme"}</p>
-          <p className="text-cream-50/70">Ara toplam {formatPrice(order.subtotal)} · Kargo {order.shipping === 0 ? "ücretsiz" : formatPrice(order.shipping)}</p>
+          <p className="text-muted">Ödeme: {order.payment === "havale" ? "Havale / EFT (üreticiye doğrudan)" : "Kapıda ödeme"}</p>
+          <p className="text-muted">Ara toplam {formatPrice(order.subtotal)} · Kargo {order.shipping === 0 ? "ücretsiz" : formatPrice(order.shipping)}</p>
           <p className="font-display text-3xl">{formatPrice(order.total)}</p>
         </div>
       </section>

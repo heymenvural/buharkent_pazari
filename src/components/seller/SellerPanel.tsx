@@ -6,10 +6,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { motion } from "framer-motion";
 import {
-  Banknote, CheckCircle2, MessageCircle, Clock, ExternalLink, FileCheck2, Loader2, LogOut, Package, Pencil, Plus, Receipt, Save, Store, Truck, XCircle,
+  AlertTriangle, ArrowRight, Banknote, Boxes, Camera, CheckCircle2, MessageCircle, Clock, ExternalLink, FileCheck2, Landmark, Loader2, LogOut,
+  Package, Pencil, Plus, Receipt, Save, Store, Truck, XCircle,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
-import { setListingActive, updateShop } from "@/app/actions/seller";
+import { setListingActive, setVariantStock, updateShop } from "@/app/actions/seller";
+import HelpButton from "@/components/seller/HelpButton";
 import { formatPrice } from "@/lib/catalog";
 import { SingleImage } from "@/components/seller/ImageUploader";
 import SellerOrders from "@/components/orders/SellerOrders";
@@ -25,6 +27,7 @@ export type PanelListing = {
   minPrice: number;
   stock: number;
   variants: string[];
+  stocks: { id: string; label: string; stock: number }[];
 };
 
 export type PanelShop = {
@@ -51,6 +54,55 @@ const statusChip = {
 const inputCls = (err?: string) =>
   `w-full rounded-2xl border-2 bg-cream-50 px-4 py-3 text-base text-ink outline-none transition-colors focus:border-olive-500 ${err ? "border-terra-500" : "border-sand-300"}`;
 
+/** Formu açmadan stok güncelleme: her seçenek için büyük - / + butonları */
+function StockEditor({ l, onDone }: { l: PanelListing; onDone: () => void }) {
+  const router = useRouter();
+  const [vals, setVals] = useState(() => Object.fromEntries(l.stocks.map((v) => [v.id, String(v.stock)])));
+  const [pending, start] = useTransition();
+  const [err, setErr] = useState("");
+
+  const save = () =>
+    start(async () => {
+      setErr("");
+      for (const v of l.stocks) {
+        const n = Number(vals[v.id]);
+        if (n === v.stock) continue;
+        const res = await setVariantStock(l.id, v.id, n);
+        if (!res.ok) return setErr(res.errors?.form ?? "Kaydedilemedi.");
+      }
+      router.refresh();
+      onDone();
+    });
+
+  const step = (id: string, d: number) => setVals((x) => ({ ...x, [id]: String(Math.max(0, (Number(x[id]) || 0) + d)) }));
+
+  return (
+    <div className="mt-3 space-y-2 rounded-2xl bg-cream-100 p-3">
+      {l.stocks.map((v) => (
+        <div key={v.id} className="flex items-center gap-2">
+          <span className="min-w-0 flex-1 font-semibold text-ink">{v.label}</span>
+          <button type="button" onClick={() => step(v.id, -1)} aria-label={`${v.label} stok azalt`} className="grid h-11 w-11 place-items-center rounded-full border-2 border-sand-400 text-xl font-bold text-olive-900">−</button>
+          <input
+            inputMode="numeric"
+            value={vals[v.id]}
+            onChange={(e) => setVals((x) => ({ ...x, [v.id]: e.target.value.replace(/\D/g, "").slice(0, 6) }))}
+            aria-label={`${v.label} stok`}
+            className="h-11 w-20 rounded-xl border-2 border-sand-300 bg-cream-50 text-center text-lg font-semibold outline-none focus:border-olive-500"
+          />
+          <button type="button" onClick={() => step(v.id, 1)} aria-label={`${v.label} stok artır`} className="grid h-11 w-11 place-items-center rounded-full border-2 border-sand-400 text-xl font-bold text-olive-900">+</button>
+        </div>
+      ))}
+      {err && <p className="text-sm text-terra-600">{err}</p>}
+      <div className="flex gap-2 pt-1">
+        <button onClick={save} disabled={pending} className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-olive-700 font-semibold text-cream-50 disabled:opacity-60">
+          {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Stoğu kaydet
+        </button>
+        <button onClick={onDone} className="min-h-[44px] rounded-full px-4 font-semibold text-muted">Vazgeç</button>
+      </div>
+    </div>
+  );
+}
+
 function ListingCard({ l }: { l: PanelListing }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -58,6 +110,8 @@ function ListingCard({ l }: { l: PanelListing }) {
   const c = statusChip[l.locked ? "rejected" : l.status];
   const Icon = c.icon;
   const canToggle = !l.locked && (l.status === "active" || l.status === "paused");
+  const [stockOpen, setStockOpen] = useState(false);
+  const soldOut = l.stock === 0;
 
   const toggle = () =>
     start(async () => {
@@ -68,7 +122,7 @@ function ListingCard({ l }: { l: PanelListing }) {
     });
 
   return (
-    <div className="flex flex-col gap-4 rounded-3xl bg-cream-50 p-4 shadow-soft sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-4 rounded-3xl border border-sand-300 bg-cream-50 p-4 sm:flex-row sm:items-start">
       <div className="relative h-24 w-full shrink-0 overflow-hidden rounded-2xl bg-sand-300 sm:h-20 sm:w-20">
         {l.image ? <Image src={l.image} alt="" fill sizes="(max-width: 640px) 100vw, 80px" className="object-cover" /> : <Package className="absolute inset-0 m-auto h-8 w-8 text-olive-700/40" />}
       </div>
@@ -82,17 +136,28 @@ function ListingCard({ l }: { l: PanelListing }) {
         <p className="mt-1 text-sm text-muted">
           {l.variants.join(" · ")} · {formatPrice(l.minPrice)}&apos;den başlayan · stok {l.stock}
         </p>
+        {soldOut && !l.locked && (
+          <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-terra-600">
+            <AlertTriangle className="h-4 w-4" /> Stok bitti: müşteriler bu ürünü şu an alamıyor
+          </p>
+        )}
         {l.status === "rejected" && l.adminNote && <p className="mt-1 text-sm text-terra-600">Not: {l.adminNote}</p>}
         {err && <p className="mt-1 text-sm text-terra-600">{err}</p>}
+        {stockOpen && <StockEditor l={l} onDone={() => setStockOpen(false)} />}
       </div>
-      <div className="flex shrink-0 gap-2">
+      <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:items-stretch">
+        {!l.locked && !stockOpen && (
+          <button onClick={() => setStockOpen(true)} className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border-2 border-olive-700 px-4 text-sm font-semibold text-olive-700">
+            <Boxes className="h-4 w-4" /> Stok güncelle
+          </button>
+        )}
         {canToggle && (
-          <button onClick={toggle} disabled={pending} className="flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-sand-400 px-4 text-sm font-semibold text-olive-900 disabled:opacity-60">
+          <button onClick={toggle} disabled={pending} className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border-2 border-sand-400 px-4 text-sm font-semibold text-olive-900 disabled:opacity-60">
             {pending && <Loader2 className="h-4 w-4 animate-spin" />} {l.status === "active" ? "Satışı durdur" : "Satışa aç"}
           </button>
         )}
         {!l.locked && (
-          <Link href={`/panel/urun/${l.id}`} className="flex min-h-[44px] items-center gap-1.5 rounded-full bg-olive-700 px-4 text-sm font-semibold text-cream-50 hover:bg-olive-900">
+          <Link href={`/panel/urun/${l.id}`} className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-olive-700 px-4 text-sm font-semibold text-cream-50 hover:bg-olive-900">
             <Pencil className="h-4 w-4" /> Düzenle
           </Link>
         )}
@@ -206,6 +271,51 @@ function ShopForm({ shop }: { shop: PanelShop }) {
 
 type Tab = "siparisler" | "urunler" | "magaza";
 
+type Todo = { icon: typeof Receipt; text: string; hint: string; tab: Tab; urgent?: boolean };
+
+/** Panelin en üstünde: bugün ne yapması gerektiğini sade cümlelerle söyler */
+function TodoList({ orders, listings, shop, onGo }: { orders: OrderView[]; listings: PanelListing[]; shop: PanelShop; onGo: (t: Tab) => void }) {
+  const count = (st: string) => orders.filter((o) => o.parts[0].status === st).length;
+  const waiting = count("pending_payment");
+  const preparing = count("preparing");
+  const shipped = count("shipped");
+  const rejected = listings.filter((l) => l.status === "rejected" && !l.locked).length;
+  const soldOut = listings.filter((l) => l.status === "active" && l.stock === 0).length;
+
+  const todos: Todo[] = [];
+  if (preparing) todos.push({ icon: Package, text: `${preparing} paket hazırlanıp kargoya verilecek`, hint: "Kargoya verince “Kargoya verdim” butonuna bas.", tab: "siparisler", urgent: true });
+  if (waiting) todos.push({ icon: Landmark, text: `${waiting} sipariş için ödeme bekleniyor`, hint: "Banka hesabını kontrol et. Para geldiyse “Ödeme geldi” butonuna bas.", tab: "siparisler", urgent: true });
+  if (shipped) todos.push({ icon: Truck, text: `${shipped} paket kargoda`, hint: "Müşteriye ulaşınca “Teslim edildi” butonuna bas.", tab: "siparisler" });
+  if (rejected) todos.push({ icon: AlertTriangle, text: `${rejected} ürünün düzeltilmesi gerekiyor`, hint: "Ürünlerim bölümünde yönetimin notunu oku ve düzenle.", tab: "urunler", urgent: true });
+  if (soldOut) todos.push({ icon: Boxes, text: `${soldOut} ürünün stoğu bitti`, hint: "Elinde varsa “Stok güncelle” ile sayıyı artır.", tab: "urunler" });
+  if (!listings.length) todos.push({ icon: Plus, text: "İlk ürününü ekle", hint: "Ürünlerim bölümünde “Yeni ürün ekle” butonuna bas.", tab: "urunler", urgent: true });
+  if (!shop.avatar) todos.push({ icon: Camera, text: "Mağazana bir fotoğraf ekle", hint: "Yüzünün ya da bahçenin fotoğrafı müşteriye güven verir.", tab: "magaza" });
+
+  return (
+    <section className="mt-6 rounded-3xl border border-sand-300 bg-cream-50 p-4 md:p-6">
+      <h2 className="text-xl font-semibold text-olive-900">Yapılacaklar</h2>
+      {todos.length === 0 ? (
+        <p className="mt-2 flex items-center gap-2 text-olive-700"><CheckCircle2 className="h-5 w-5" /> Her şey yolunda, şu an yapman gereken bir şey yok.</p>
+      ) : (
+        <ul className="mt-3 space-y-2">
+          {todos.map((t) => (
+            <li key={t.text}>
+              <button onClick={() => onGo(t.tab)} className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors ${t.urgent ? "bg-olive-700/10 hover:bg-olive-700/15" : "bg-cream-100 hover:bg-cream-200"}`}>
+                <t.icon className="h-6 w-6 shrink-0 text-olive-700" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-ink">{t.text}</span>
+                  <span className="block text-sm text-muted">{t.hint}</span>
+                </span>
+                <ArrowRight className="h-5 w-5 shrink-0 text-olive-700" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export type SalesStats = { year: number; month: number; count: number; limit: { limit: number; year: number; text: string } | null };
 
 /** Bu yılın satışları ve vergi muafiyeti sınırına ne kadar yaklaşıldığı */
@@ -213,7 +323,7 @@ function SalesSummary({ stats }: { stats: SalesStats }) {
   const pct = stats.limit ? Math.min(100, (stats.year / stats.limit.limit) * 100) : 0;
   const tone = pct >= 100 ? "bg-terra-600" : pct >= 80 ? "bg-[#e0a84a]" : "bg-olive-700";
   return (
-    <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-[1fr_1fr_2fr]">
+    <section className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-[1fr_1fr_2fr]">
       <div className="rounded-3xl bg-cream-50 p-4 shadow-soft md:p-5">
         <p className="text-sm text-muted">Bu ay</p>
         <p className="mt-1 font-display text-2xl text-olive-900 md:text-3xl">{formatPrice(stats.month)}</p>
@@ -293,9 +403,11 @@ export default function SellerPanel({ listings, shop, orders, stats }: { listing
         </motion.p>
       )}
 
+      <TodoList orders={orders} listings={listings} shop={shop} onGo={(t) => { setTab(t); document.getElementById("panel-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
+
       <SalesSummary stats={stats} />
 
-      <div className="mt-8 flex flex-wrap gap-2">
+      <div id="panel-tabs" className="mt-8 grid scroll-mt-32 grid-cols-3 gap-2">
         {[
           { key: "siparisler" as const, label: "Siparişler", icon: Receipt, n: openOrders },
           { key: "urunler" as const, label: "Ürünlerim", icon: Package, n: 0 },
@@ -304,10 +416,10 @@ export default function SellerPanel({ listings, shop, orders, stats }: { listing
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors sm:px-5 sm:text-base ${tab === key ? "bg-olive-900 text-cream-50" : "bg-cream-50 text-olive-900 shadow-soft"}`}
+            className={`flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-2xl px-2 text-sm font-semibold transition-colors sm:flex-row sm:gap-2 sm:text-base ${tab === key ? "bg-olive-700 text-cream-50" : "border border-sand-300 bg-cream-50 text-olive-900 hover:border-olive-500"}`}
           >
-            <Icon className="h-4 w-4" /> {label}
-            {n > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-terra-500 px-1.5 text-xs text-cream-50">{n}</span>}
+            <Icon className="h-5 w-5" /> {label}
+            {n > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-terra-500 px-1.5 text-xs text-cream-50" aria-label={`${n} açık sipariş`}>{n}</span>}
           </button>
         ))}
       </div>
@@ -327,6 +439,8 @@ export default function SellerPanel({ listings, shop, orders, stats }: { listing
           <ShopForm shop={shop} />
         )}
       </div>
+
+      <HelpButton topic="üretici panelini kullanma" />
     </div>
   );
 }
