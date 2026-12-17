@@ -43,7 +43,7 @@ const sections: Section[] = [
     id: "analitik",
     title: "Analitik ve pazarlama çerezleri",
     blocks: [
-      "Platform şu anda analitik veya reklam amaçlı çerez kullanmamaktadır. İleride kullanılması halinde bu politika güncellenecek ve bu çerezler yalnızca açık onayınızla etkinleştirilecektir.",
+      "Platform analitik veya reklam amaçlı çerez kullanmamaktadır. Sitenin nasıl kullanıldığını anlamak için çerez kullanmayan ve ziyaretçiyi tanımlamayan Vercel Web Analytics hizmetinden yararlanılır; yalnızca ziyaret edilen sayfa, ülke ve cihaz türü gibi toplu bilgiler görülür. İleride analitik veya reklam çerezi kullanılması halinde bu politika güncellenecek ve bu çerezler yalnızca açık onayınızla etkinleştirilecektir.",
     ],
   },
   {

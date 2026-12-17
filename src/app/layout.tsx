@@ -9,6 +9,7 @@ import Footer from "@/components/layout/Footer";
 import CartDrawer from "@/components/cart/CartDrawerLazy";
 import WelcomeModal from "@/components/home/WelcomeModalLazy";
 import { getCatalogSnapshot } from "@/lib/data/catalog.server";
+import { Analytics } from "@vercel/analytics/next";
 
 const fraunces = Fraunces({ subsets: ["latin", "latin-ext"], variable: "--font-fraunces", display: "swap" });
 const manrope = Manrope({ subsets: ["latin", "latin-ext"], variable: "--font-manrope", display: "swap" });
@@ -55,6 +56,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Footer />
           </AuthProvider>
         </CatalogProvider>
+        {/* Ziyaret istatistikleri (çerezsiz); Vercel panelinde Analytics açılınca veri gelmeye başlar */}
+        <Analytics />
       </body>
     </html>
   );
