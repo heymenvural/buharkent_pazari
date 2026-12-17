@@ -9,6 +9,7 @@ import {
   MessageSquare, Minus, Plus, Quote, ShoppingBag, Star, Store, Truck,
 } from "lucide-react";
 import FavoriteButton from "@/components/shop/FavoriteButton";
+import StockAlertForm from "@/components/shop/StockAlertForm";
 import { useCart } from "@/store/cart";
 import { flyToCart } from "@/lib/flyToCart";
 import { toCartItem } from "@/lib/cartLine";
@@ -228,8 +229,11 @@ export default function ProductDetail({ slug, initialSeller, reviews: allReviews
             })}
           </div>
 
-          {/* Adet + ekle */}
-          {current && (
+          {/* Adet + ekle (tükendiyse "haber ver" kutusu) */}
+          {current && current.variant.stock === 0 && !current.offer.demo && (
+            <StockAlertForm key={current.variant.id} listingId={current.offer.id} variantId={current.variant.id} label={`${product.name} ${current.variant.label}`} />
+          )}
+          {current && (current.variant.stock > 0 || current.offer.demo) && (
             <div className="mt-6 hidden items-center gap-3 lg:flex">
               <div className="flex items-center rounded-full border border-sand-400 bg-cream-50">
                 <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Azalt" className="grid h-12 w-12 place-items-center">
@@ -359,6 +363,12 @@ export default function ProductDetail({ slug, initialSeller, reviews: allReviews
                       </div>
                       <Stars value={r.rating} size="h-3.5 w-3.5" />
                       <p className="mt-2 text-sm leading-relaxed text-ink/80">{r.text}</p>
+                      {r.reply && (
+                        <div className="mt-3 rounded-xl border-l-4 border-olive-700 bg-cream-50 px-3 py-2 text-sm">
+                          <span className="font-semibold text-olive-700">Üreticinin cevabı</span>
+                          <p className="mt-0.5 leading-relaxed text-ink/80">{r.reply}</p>
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -398,7 +408,7 @@ export default function ProductDetail({ slug, initialSeller, reviews: allReviews
               className="flex flex-1 items-center justify-center gap-2 rounded-full bg-olive-700 py-3 font-semibold text-cream-50 disabled:bg-sand-400"
             >
               {added ? <Check className="h-5 w-5" /> : <ShoppingBag className="h-5 w-5" />}
-              {current.offer.demo ? "Örnek ürün" : added ? "Eklendi" : `Ekle · ${formatPrice(current.variant.price * qty)}`}
+              {current.offer.demo ? "Örnek ürün" : current.variant.stock === 0 ? "Tükendi" : added ? "Eklendi" : `Ekle · ${formatPrice(current.variant.price * qty)}`}
             </button>
           </div>
         </div>

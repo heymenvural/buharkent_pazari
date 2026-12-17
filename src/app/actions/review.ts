@@ -12,6 +12,7 @@ import { recomputeRating } from "@/lib/reviews.server";
 import { Order } from "@/models/Order";
 import { Review } from "@/models/Review";
 import { User } from "@/models/User";
+import { Listing } from "@/models/Listing";
 
 type Result = { ok: boolean; error?: string };
 
@@ -78,5 +79,35 @@ export async function setReviewStatus(id: string, status: "published" | "hidden"
   await recomputeRating(review.listing);
   updateTag("catalog");
   revalidatePath("/yonetim/yorumlar");
+  return { ok: true };
+}
+
+/** Üretici: kendi ürününe yapılan yoruma cevap yazar (boş gönderirse cevabı siler) */
+export async function replyToReview(id: string, text: string): Promise<Result> {
+  const session = await auth();
+  if (!session?.user?.id || session.user.role !== "seller") return { ok: false, error: "Bu işlem için yetkin yok." };
+  if (!isValidObjectId(id)) return { ok: false, error: "Geçersiz istek." };
+  const reply = typeof text === "string" ? text.trim() : "";
+  if (reply.length > 500) return { ok: false, error: "Cevap en fazla 500 karakter olabilir." };
+  if (!(await rateLimit(`reply:${session.user.id}`, 30, 60 * 60_000))) return { ok: false, error: "Çok fazla deneme. Biraz sonra tekrar dene." };
+
+  await connectDB();
+  const user = await User.findById(session.user.id).select("role sellerStatus").lean();
+  if (user?.role !== "seller" || user.sellerStatus !== "approved") return { ok: false, error: "Bu işlem için yetkin yok." };
+  const review = await Review.findById(id);
+  if (!review) return { ok: false, error: "Yorum bulunamadı." };
+  const listing = await Listing.findById(review.listing).select("seller").lean();
+  if (!listing || listing.seller.toString() !== session.user.id) return { ok: false, error: "Bu yorum senin ürününe ait değil." };
+
+  if (reply) {
+    review.reply = reply;
+    review.repliedAt = new Date();
+  } else {
+    review.reply = undefined;
+    review.repliedAt = undefined;
+  }
+  await review.save();
+  updateTag("catalog");
+  revalidatePath("/panel");
   return { ok: true };
 }

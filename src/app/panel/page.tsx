@@ -5,9 +5,10 @@ import { getApprovedSeller } from "@/lib/data/seller.server";
 import { Listing } from "@/models/Listing";
 import { Product } from "@/models/Product";
 import { Order } from "@/models/Order";
+import { Review } from "@/models/Review";
 import { toOrderView } from "@/lib/data/orders.server";
 import { SALES_LIMITS } from "@/lib/compliance";
-import SellerPanel, { type PanelListing, type PanelShop } from "@/components/seller/SellerPanel";
+import SellerPanel, { type PanelListing, type PanelReview, type PanelShop } from "@/components/seller/SellerPanel";
 
 export const metadata: Metadata = { title: "Üretici paneli", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -83,10 +84,25 @@ export default async function PanelPage() {
     limit: limit ? { ...limit } : null,
   };
 
+  // Ürünlerine yapılan son yorumlar (cevap yazabilsin diye)
+  const reviewDocs = await Review.find({ listing: trusted({ $in: listings.map((l) => l._id) }), status: "published", demo: { $ne: true } })
+    .sort({ createdAt: -1 })
+    .limit(30)
+    .lean();
+  const reviews: PanelReview[] = reviewDocs.map((r) => ({
+    id: r._id.toString(),
+    productName: items.find((i) => i.id === r.listing.toString())?.productName ?? "Ürün",
+    name: r.name,
+    rating: r.rating,
+    text: r.text,
+    date: new Date(r.createdAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }),
+    reply: r.reply ?? "",
+  }));
+
   return (
     <main className="px-4 pb-20 md:px-8 pt-page">
       <Suspense>
-        <SellerPanel listings={items} shop={shop} orders={orders} stats={stats} />
+        <SellerPanel listings={items} shop={shop} orders={orders} stats={stats} reviews={reviews} />
       </Suspense>
     </main>
   );

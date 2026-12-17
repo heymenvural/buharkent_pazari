@@ -2,6 +2,7 @@
 
 import { isValidObjectId, Types } from "mongoose";
 import { revalidatePath, updateTag } from "next/cache";
+import { notifyBackInStock } from "@/lib/stockAlerts.server";
 import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
 import { User } from "@/models/User";
@@ -151,6 +152,7 @@ export async function saveListing(input: unknown): Promise<Result> {
     adminNote: undefined,
   };
 
+  const before = new Map(listing?.variants.map((v) => [v._id.toString(), v.stock]) ?? []);
   if (listing) {
     listing.set(fields);
     await listing.save();
@@ -160,6 +162,7 @@ export async function saveListing(input: unknown): Promise<Result> {
 
   updateTag("catalog");
   revalidatePath("/panel");
+  if (before.size) await notifyBackInStock(listing._id.toString(), before);
   return { ok: true, id: listing._id.toString(), status };
 }
 
@@ -194,10 +197,12 @@ export async function setVariantStock(id: string, variantId: string, stock: numb
   const variant = listing.variants.find((v) => v._id.toString() === variantId);
   if (!variant) return fail("Seçenek bulunamadı.");
 
+  const before = new Map([[variant._id.toString(), variant.stock]]);
   variant.stock = stock;
   await listing.save();
   updateTag("catalog");
   revalidatePath("/panel");
+  await notifyBackInStock(listing._id.toString(), before);
   return { ok: true };
 }
 

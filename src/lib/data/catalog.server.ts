@@ -136,6 +136,7 @@ async function load(): Promise<FullCatalog> {
         rating: r.rating,
         text: r.text,
         date: monthYear(new Date(r.createdAt)),
+        ...(r.reply ? { reply: r.reply } : {}),
       })),
   };
 }

@@ -10,6 +10,8 @@ export interface IReview {
   text: string;
   status: "published" | "hidden";
   demo: boolean;
+  reply?: string; // üreticinin cevabı
+  repliedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -24,6 +26,8 @@ const ReviewSchema = new Schema<IReview>(
     text: { type: String, required: true, trim: true, maxlength: 1000 },
     status: { type: String, enum: ["published", "hidden"], default: "published" },
     demo: { type: Boolean, default: false },
+    reply: { type: String, trim: true, maxlength: 500 },
+    repliedAt: Date,
   },
   { timestamps: true }
 );

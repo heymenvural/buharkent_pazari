@@ -45,7 +45,7 @@ export type Offer = {
   demo?: boolean; // prototip ürün: sepete eklenemez
 };
 
-export type Review = { id: string; offerId: string; name: string; rating: number; text: string; date: string };
+export type Review = { id: string; offerId: string; name: string; rating: number; text: string; date: string; reply?: string };
 export type Tag = "firsat" | "cok-satan" | "yeni";
 
 export type CatalogProduct = {

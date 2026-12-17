@@ -132,6 +132,12 @@ export default function SellerProfile({ slug, reviews: allReviews = [] }: { slug
                     ))}
                   </span>
                   <p className="mt-2 text-sm leading-relaxed text-ink/80">{r.text}</p>
+                  {r.reply && (
+                    <div className="mt-3 rounded-xl border-l-4 border-olive-700 bg-cream-50 px-3 py-2 text-sm">
+                      <span className="font-semibold text-olive-700">Üreticinin cevabı</span>
+                      <p className="mt-0.5 leading-relaxed text-ink/80">{r.reply}</p>
+                    </div>
+                  )}
                   <Link href={`/urun/${r.product.slug}?uretici=${seller.slug}`} className="mt-3 inline-block text-xs font-semibold text-olive-700 hover:underline">
                     {r.product.name}
                   </Link>

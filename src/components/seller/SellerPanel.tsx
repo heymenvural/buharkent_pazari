@@ -7,10 +7,11 @@ import { useState, useTransition } from "react";
 import { motion } from "framer-motion";
 import {
   AlertTriangle, ArrowRight, Banknote, Boxes, Camera, CheckCircle2, MessageCircle, Clock, ExternalLink, FileCheck2, Landmark, Loader2, LogOut,
-  Package, Pencil, Plus, Receipt, Save, Store, Truck, XCircle,
+  MessageSquare, Package, Pencil, Plus, Receipt, Save, Store, Truck, XCircle,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { setListingActive, setVariantStock, updateShop } from "@/app/actions/seller";
+import { replyToReview } from "@/app/actions/review";
 import HelpButton from "@/components/seller/HelpButton";
 import { formatPrice } from "@/lib/catalog";
 import { SingleImage } from "@/components/seller/ImageUploader";
@@ -281,7 +282,101 @@ type Tab = "siparisler" | "urunler" | "magaza";
 type Todo = { icon: typeof Receipt; text: string; hint: string; tab: Tab; urgent?: boolean };
 
 /** Panelin en üstünde: bugün ne yapması gerektiğini sade cümlelerle söyler */
-function TodoList({ orders, listings, shop, onGo }: { orders: OrderView[]; listings: PanelListing[]; shop: PanelShop; onGo: (t: Tab) => void }) {
+export type PanelReview = { id: string; productName: string; name: string; rating: number; text: string; date: string; reply: string };
+
+/** Müşteri yorumları ve üreticinin cevabı */
+function ReviewReplies({ reviews }: { reviews: PanelReview[] }) {
+  if (!reviews.length) return null;
+  return (
+    <section className="mt-6 rounded-3xl border border-sand-300 bg-cream-50 p-4 md:p-6">
+      <h2 className="text-xl font-semibold text-olive-900">Müşteri yorumları</h2>
+      <p className="mt-1 text-sm text-muted">Kısa bir teşekkür ya da açıklama yazarsan ürün sayfasında yorumun altında görünür.</p>
+      <ul className="mt-4 space-y-3">
+        {reviews.map((r) => (
+          <ReviewReply key={r.id} r={r} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ReviewReply({ r }: { r: PanelReview }) {
+  const router = useRouter();
+  const [text, setText] = useState(r.reply);
+  const [editing, setEditing] = useState(!r.reply);
+  const [err, setErr] = useState("");
+  const [pending, start] = useTransition();
+
+  const save = () =>
+    start(async () => {
+      setErr("");
+      const res = await replyToReview(r.id, text);
+      if (!res.ok) return setErr(res.error ?? "Kaydedilemedi.");
+      setEditing(false);
+      router.refresh();
+    });
+
+  return (
+    <li className="rounded-2xl bg-cream-100 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-semibold text-ink">
+          {r.name} <span className="font-normal text-terra-500">{"★".repeat(r.rating)}</span>
+        </span>
+        <span className="text-xs text-muted">{r.productName} · {r.date}</span>
+      </div>
+      <p className="mt-1.5 text-ink/80">{r.text}</p>
+      {editing ? (
+        <div className="mt-3">
+          <textarea
+            rows={2}
+            value={text}
+            maxLength={500}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Örn: Teşekkür ederiz, afiyet olsun!"
+            aria-label="Cevabın"
+            className="w-full resize-none rounded-2xl border border-sand-300 bg-cream-50 px-4 py-3 text-ink outline-none focus:border-olive-500"
+          />
+          {err && <p className="mt-1 text-sm text-terra-600">{err}</p>}
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={save} disabled={pending || !text.trim()} className="flex min-h-[44px] items-center gap-2 rounded-full bg-olive-700 px-5 font-semibold text-cream-50 disabled:opacity-50">
+              {pending && <Loader2 className="h-4 w-4 animate-spin" />} Cevabı gönder
+            </button>
+            {r.reply && (
+              <button type="button" onClick={() => { setText(r.reply); setEditing(false); }} className="min-h-[44px] rounded-full px-5 font-semibold text-muted hover:bg-cream-200">
+                Vazgeç
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="mt-3 rounded-xl border-l-4 border-olive-700 bg-cream-50 px-3 py-2 text-sm">
+          <span className="font-semibold text-olive-700">Senin cevabın</span>
+          <p className="mt-0.5 text-ink/80">{r.reply}</p>
+          <div className="mt-1 flex gap-3">
+            <button type="button" onClick={() => setEditing(true)} className="font-semibold text-olive-700 hover:underline">Düzenle</button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!confirm("Cevabın silinsin mi?")) return;
+                start(async () => {
+                  await replyToReview(r.id, "");
+                  setText("");
+                  setEditing(true);
+                  router.refresh();
+                });
+              }}
+              className="font-semibold text-terra-600 hover:underline"
+            >
+              Sil
+            </button>
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function TodoList({ orders, listings, shop, unanswered, onGo }: { orders: OrderView[]; listings: PanelListing[]; shop: PanelShop; unanswered: number; onGo: (t: Tab) => void }) {
   const count = (st: string) => orders.filter((o) => o.parts[0].status === st).length;
   const waiting = count("pending_payment");
   const preparing = count("preparing");
@@ -297,6 +392,7 @@ function TodoList({ orders, listings, shop, onGo }: { orders: OrderView[]; listi
   if (rejected) todos.push({ icon: AlertTriangle, text: `${rejected} ürünün düzeltilmesi gerekiyor`, hint: "Ürünlerim bölümünde yönetimin notunu oku ve düzenle.", tab: "urunler", urgent: true });
   if (soldOut) todos.push({ icon: Boxes, text: `${soldOut} ürünün stoğu bitti`, hint: "Elinde varsa “Stok güncelle” ile sayıyı artır.", tab: "urunler" });
   if (lowStock) todos.push({ icon: Boxes, text: `${lowStock} ürünün stoğu azaldı (${LOW_STOCK} veya daha az)`, hint: "Elinde varsa şimdiden “Stok güncelle” ile artır, ürün tükenmesin.", tab: "urunler" });
+  if (unanswered) todos.push({ icon: MessageSquare, text: `${unanswered} müşteri yorumu cevap bekliyor`, hint: "Ürünlerim bölümünün en altında kısa bir teşekkür yazabilirsin.", tab: "urunler" });
   if (!listings.length) todos.push({ icon: Plus, text: "İlk ürününü ekle", hint: "Ürünlerim bölümünde “Yeni ürün ekle” butonuna bas.", tab: "urunler", urgent: true });
   if (!shop.avatar) todos.push({ icon: Camera, text: "Mağazana bir fotoğraf ekle", hint: "Yüzünün ya da bahçenin fotoğrafı müşteriye güven verir.", tab: "magaza" });
 
@@ -404,7 +500,7 @@ function SalesSummary({ stats }: { stats: SalesStats }) {
   );
 }
 
-export default function SellerPanel({ listings, shop, orders, stats }: { listings: PanelListing[]; shop: PanelShop; orders: OrderView[]; stats: SalesStats }) {
+export default function SellerPanel({ listings, shop, orders, stats, reviews }: { listings: PanelListing[]; shop: PanelShop; orders: OrderView[]; stats: SalesStats; reviews: PanelReview[] }) {
   const params = useSearchParams();
   const openOrders = orders.filter((o) => ["pending_payment", "preparing", "shipped"].includes(o.parts[0].status)).length;
   const [tab, setTab] = useState<Tab>(() => {
@@ -443,7 +539,7 @@ export default function SellerPanel({ listings, shop, orders, stats }: { listing
         </motion.p>
       )}
 
-      <TodoList orders={orders} listings={listings} shop={shop} onGo={(t) => { setTab(t); document.getElementById("panel-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
+      <TodoList orders={orders} listings={listings} shop={shop} unanswered={reviews.filter((r) => !r.reply).length} onGo={(t) => { setTab(t); document.getElementById("panel-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
 
       <SalesSummary stats={stats} />
 
@@ -474,6 +570,7 @@ export default function SellerPanel({ listings, shop, orders, stats }: { listing
             </Link>
             {listings.length === 0 && <p className="rounded-3xl bg-cream-50 p-8 text-center text-muted shadow-soft">Henüz ürün eklemedin. İlk ürününü ekleyerek başla!</p>}
             {listings.map((l) => <ListingCard key={l.id} l={l} />)}
+            <ReviewReplies reviews={reviews} />
           </div>
         ) : (
           <ShopForm shop={shop} />
