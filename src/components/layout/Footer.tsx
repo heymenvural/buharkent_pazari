@@ -11,6 +11,7 @@ const cols = [
     links: [
       { label: "Tüm Ürünler", href: "/urunler" },
       { label: "Sipariş Takibi", href: "/siparis-takip" },
+      { label: "Favorilerim", href: "/favorilerim" },
       { label: "Canlı Pazar (3D)", href: "/canli-pazar" },
     ],
   },

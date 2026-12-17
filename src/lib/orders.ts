@@ -11,6 +11,9 @@ export const STATUS: Record<PartStatus, { label: string; short: string; cls: str
   cancelled: { label: "İptal edildi", short: "İptal", cls: "bg-terra-500/15 text-terra-600" },
 };
 
+/** Bu sayıya ve altına düşen stok için üretici uyarılır */
+export const LOW_STOCK = 3;
+
 export const OPEN_STATUSES: PartStatus[] = ["pending_payment", "preparing", "shipped"];
 
 // Hangi durumdan hangisine geçilebilir (üretici ve admin için)

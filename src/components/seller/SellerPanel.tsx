@@ -16,6 +16,7 @@ import { formatPrice } from "@/lib/catalog";
 import { SingleImage } from "@/components/seller/ImageUploader";
 import SellerOrders from "@/components/orders/SellerOrders";
 import type { OrderView } from "@/lib/data/orders.server";
+import { LOW_STOCK } from "@/lib/orders";
 
 export type PanelListing = {
   id: string;
@@ -139,6 +140,12 @@ function ListingCard({ l }: { l: PanelListing }) {
         {soldOut && !l.locked && (
           <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-terra-600">
             <AlertTriangle className="h-4 w-4" /> Stok bitti: müşteriler bu ürünü şu an alamıyor
+          </p>
+        )}
+        {!soldOut && !l.locked && l.stocks.some((v) => v.stock > 0 && v.stock <= LOW_STOCK) && (
+          <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[#7a4f10]">
+            <AlertTriangle className="h-4 w-4" /> Stok azaldı:{" "}
+            {l.stocks.filter((v) => v.stock > 0 && v.stock <= LOW_STOCK).map((v) => `${v.label} (${v.stock})`).join(", ")}
           </p>
         )}
         {l.status === "rejected" && l.adminNote && <p className="mt-1 text-sm text-terra-600">Not: {l.adminNote}</p>}
@@ -281,6 +288,7 @@ function TodoList({ orders, listings, shop, onGo }: { orders: OrderView[]; listi
   const shipped = count("shipped");
   const rejected = listings.filter((l) => l.status === "rejected" && !l.locked).length;
   const soldOut = listings.filter((l) => l.status === "active" && l.stock === 0).length;
+  const lowStock = listings.filter((l) => l.status === "active" && l.stock > 0 && l.stocks.some((v) => v.stock > 0 && v.stock <= LOW_STOCK)).length;
 
   const todos: Todo[] = [];
   if (preparing) todos.push({ icon: Package, text: `${preparing} paket hazırlanıp kargoya verilecek`, hint: "Kargoya verince “Kargoya verdim” butonuna bas.", tab: "siparisler", urgent: true });
@@ -288,6 +296,7 @@ function TodoList({ orders, listings, shop, onGo }: { orders: OrderView[]; listi
   if (shipped) todos.push({ icon: Truck, text: `${shipped} paket kargoda`, hint: "Müşteriye ulaşınca “Teslim edildi” butonuna bas.", tab: "siparisler" });
   if (rejected) todos.push({ icon: AlertTriangle, text: `${rejected} ürünün düzeltilmesi gerekiyor`, hint: "Ürünlerim bölümünde yönetimin notunu oku ve düzenle.", tab: "urunler", urgent: true });
   if (soldOut) todos.push({ icon: Boxes, text: `${soldOut} ürünün stoğu bitti`, hint: "Elinde varsa “Stok güncelle” ile sayıyı artır.", tab: "urunler" });
+  if (lowStock) todos.push({ icon: Boxes, text: `${lowStock} ürünün stoğu azaldı (${LOW_STOCK} veya daha az)`, hint: "Elinde varsa şimdiden “Stok güncelle” ile artır, ürün tükenmesin.", tab: "urunler" });
   if (!listings.length) todos.push({ icon: Plus, text: "İlk ürününü ekle", hint: "Ürünlerim bölümünde “Yeni ürün ekle” butonuna bas.", tab: "urunler", urgent: true });
   if (!shop.avatar) todos.push({ icon: Camera, text: "Mağazana bir fotoğraf ekle", hint: "Yüzünün ya da bahçenin fotoğrafı müşteriye güven verir.", tab: "magaza" });
 
@@ -316,14 +325,44 @@ function TodoList({ orders, listings, shop, onGo }: { orders: OrderView[]; listi
   );
 }
 
-export type SalesStats = { year: number; month: number; count: number; limit: { limit: number; year: number; text: string } | null };
+export type SalesStats = {
+  year: number;
+  month: number;
+  count: number;
+  monthCount: number;
+  waiting: number;
+  best: { name: string; qty: number } | null;
+  limit: { limit: number; year: number; text: string } | null };
 
 /** Bu yılın satışları ve vergi muafiyeti sınırına ne kadar yaklaşıldığı */
 function SalesSummary({ stats }: { stats: SalesStats }) {
   const pct = stats.limit ? Math.min(100, (stats.year / stats.limit.limit) * 100) : 0;
   const tone = pct >= 100 ? "bg-terra-600" : pct >= 80 ? "bg-[#e0a84a]" : "bg-olive-700";
   return (
-    <section className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-[1fr_1fr_2fr]">
+    <>
+    <section className="mt-4 rounded-3xl border border-sand-300 bg-cream-50 p-5 md:p-6">
+      <p className="text-sm font-semibold text-olive-700">Bu ayın özeti</p>
+      <p className="mt-1 text-xl leading-snug text-ink md:text-2xl">
+        {stats.monthCount > 0 ? (
+          <>
+            Bu ay <b className="text-olive-900">{stats.monthCount} sipariş</b> aldın, toplam <b className="text-olive-900">{formatPrice(stats.month)}</b> sattın.
+          </>
+        ) : (
+          "Bu ay henüz sipariş yok. Ürün fotoğraflarını güzelleştirmek ve mağaza hikâyeni yazmak satışları artırır."
+        )}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2 text-sm">
+        {stats.waiting > 0 && (
+          <span className="rounded-full bg-[#e0a84a]/20 px-3 py-1.5 font-semibold text-[#7a4f10]">Havalesi beklenen: {formatPrice(stats.waiting)}</span>
+        )}
+        {stats.best && (
+          <span className="rounded-full bg-olive-700/10 px-3 py-1.5 font-semibold text-olive-700">
+            En çok satan: {stats.best.name} ({stats.best.qty} adet)
+          </span>
+        )}
+      </div>
+    </section>
+    <section className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-[1fr_1fr_2fr]">
       <div className="rounded-3xl bg-cream-50 p-4 shadow-soft md:p-5">
         <p className="text-sm text-muted">Bu ay</p>
         <p className="mt-1 font-display text-2xl text-olive-900 md:text-3xl">{formatPrice(stats.month)}</p>
@@ -361,6 +400,7 @@ function SalesSummary({ stats }: { stats: SalesStats }) {
         )}
       </div>
     </section>
+    </>
   );
 }
 

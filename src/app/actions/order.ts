@@ -9,9 +9,9 @@ import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
 import { rateLimit } from "@/lib/rateLimit";
 import { HUMAN_ERROR, verifyHuman } from "@/lib/turnstile";
-import { round2, shippingForPart, type PartStatus } from "@/lib/orders";
+import { LOW_STOCK, round2, shippingForPart, type PartStatus } from "@/lib/orders";
 import { lookupSchema, orderSchema } from "@/lib/validation/checkout";
-import { sendOrderPlacedEmail, sendSellerNewOrderEmail } from "@/lib/mailer";
+import { sendLowStockEmail, sendOrderPlacedEmail, sendSellerNewOrderEmail } from "@/lib/mailer";
 import { saveAddressFor } from "@/lib/addresses.server";
 import { Listing } from "@/models/Listing";
 import { productPhotos } from "@/lib/stockPhotos";
@@ -321,8 +321,22 @@ export async function createOrder(input: unknown): Promise<OrderResult> {
     const sellerEmails = await User.find({ _id: trusted({ $in: sellerIds }) })
       .select("email name")
       .lean();
+    // Bu siparişle stoğu sınırın altına inen seçenekler için üreticiye tek bir uyarı gider
+    const low = new Map<string, { name: string; label: string; left: number }[]>();
+    for (const d of done) {
+      const left = d.variant.stock - d.qty;
+      if (d.variant.stock > LOW_STOCK && left <= LOW_STOCK) {
+        const sid = d.listing.seller.toString();
+        low.set(sid, [...(low.get(sid) ?? []), { name: d.product.name, label: d.variant.label, left: Math.max(0, left) }]);
+      }
+    }
+
     await Promise.allSettled([
       sendOrderPlacedEmail(order),
+      ...[...low.entries()].map(([sid, list]) => {
+        const u = sellerEmails.find((s) => s._id.toString() === sid);
+        return u ? sendLowStockEmail(u.email, u.name, list) : Promise.resolve();
+      }),
       ...order.parts.map((p) => {
         const u = sellerEmails.find(
           (s) => s._id.toString() === p.seller.toString(),

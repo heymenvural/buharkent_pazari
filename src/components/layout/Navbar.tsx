@@ -14,6 +14,7 @@ const menuLinks = [
   { href: "/urunler", label: "Tüm ürünler" },
   { href: "/ureticiler", label: "Üreticiler" },
   { href: "/siparis-takip", label: "Sipariş takibi" },
+  { href: "/favorilerim", label: "Favorilerim" },
   { href: "/hakkimizda", label: "Hakkımızda" },
   { href: "/uretici-ol", label: "Üretici ol" },
   { href: "/sss", label: "Sıkça sorulanlar" },

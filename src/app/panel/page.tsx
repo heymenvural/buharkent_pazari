@@ -53,19 +53,35 @@ export default async function PanelPage() {
   const yearStart = new Date(now.getFullYear(), 0, 1);
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const yearOrders = await Order.find({ "parts.seller": user._id, createdAt: trusted({ $gte: yearStart }) })
-    .select("createdAt parts.seller parts.status parts.total")
+    .select("createdAt parts.seller parts.status parts.total parts.items.name parts.items.qty")
     .lean();
   const me = user._id.toString();
-  const agg = { year: 0, month: 0, count: 0 };
+  const agg = { year: 0, month: 0, count: 0, monthCount: 0, waiting: 0 };
+  const sold = new Map<string, number>();
   for (const o of yearOrders)
     for (const p of o.parts)
       if (p.seller.toString() === me && p.status !== "cancelled") {
         agg.year += p.total;
         agg.count += 1;
-        if (new Date(o.createdAt) >= monthStart) agg.month += p.total;
+        if (p.status === "pending_payment") agg.waiting += p.total;
+        if (new Date(o.createdAt) >= monthStart) {
+          agg.month += p.total;
+          agg.monthCount += 1;
+          for (const it of p.items) sold.set(it.name, (sold.get(it.name) ?? 0) + it.qty);
+        }
       }
+  const best = [...sold.entries()].sort((a, b) => b[1] - a[1])[0];
   const limit = profile.taxStatus ? SALES_LIMITS[profile.taxStatus] : undefined;
-  const stats = { year: Math.round(agg.year * 100) / 100, month: Math.round(agg.month * 100) / 100, count: agg.count, limit: limit ? { ...limit } : null };
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const stats = {
+    year: r2(agg.year),
+    month: r2(agg.month),
+    count: agg.count,
+    monthCount: agg.monthCount,
+    waiting: r2(agg.waiting),
+    best: best ? { name: best[0], qty: best[1] } : null,
+    limit: limit ? { ...limit } : null,
+  };
 
   return (
     <main className="px-4 pb-20 md:px-8 pt-page">

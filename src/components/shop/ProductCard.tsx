@@ -7,6 +7,7 @@ import { Plus, Star } from "lucide-react";
 import { useCart } from "@/store/cart";
 import { flyToCart } from "@/lib/flyToCart";
 import ProductImage from "@/components/shop/ProductImage";
+import FavoriteButton from "@/components/shop/FavoriteButton";
 import { formatPrice, priceInfo, productRating, type CatalogProduct, type Line } from "@/lib/catalog";
 
 // Hızlı ekleme penceresi ilk tıklamada yüklenir: kart listeleri hafif kalır
@@ -45,12 +46,15 @@ export default function ProductCard({ product }: { product: CatalogProduct }) {
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-sand-300 bg-cream-50 transition-shadow hover:shadow-soft">
-      <Link ref={imgRef} href={href} className="relative block">
-        <ProductImage src={product.images?.[0]} icon={product.icon} alt={product.name} className="aspect-[4/3]" />
-        {info.maxDiscount > 0 && (
-          <span className="absolute left-2.5 top-2.5 rounded-md bg-terra-500 px-2 py-0.5 text-xs font-bold text-cream-50">%{info.maxDiscount}</span>
-        )}
-      </Link>
+      <div className="relative">
+        <Link ref={imgRef} href={href} className="block">
+          <ProductImage src={product.images?.[0]} icon={product.icon} alt={product.name} className="aspect-[4/3]" />
+          {info.maxDiscount > 0 && (
+            <span className="absolute left-2.5 top-2.5 rounded-md bg-terra-500 px-2 py-0.5 text-xs font-bold text-cream-50">%{info.maxDiscount}</span>
+          )}
+        </Link>
+        <FavoriteButton productId={product.id} name={product.name} className="absolute right-2 top-2 h-9 w-9 rounded-full bg-cream-50/90" />
+      </div>
 
       <div className="flex flex-1 flex-col p-3 md:p-4">
         <Link href={href} className="line-clamp-2 font-semibold leading-snug text-ink hover:text-olive-700">

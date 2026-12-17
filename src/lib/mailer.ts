@@ -165,6 +165,17 @@ export async function sendOrderPlacedEmail(o: IOrder) {
   await getTransport().sendMail({ from: from(), to: o.customer.email, subject: `Siparişin alındı · ${o.orderNo}`, html: layout("Siparişin alındı 🎉", body) });
 }
 
+export async function sendLowStockEmail(to: string, name: string, items: { name: string; label: string; left: number }[]) {
+  const rows = items
+    .map((i) => `<li style="margin:0 0 6px">${esc(i.name)} (${esc(i.label)}): <b>${i.left === 0 ? "tükendi" : `${i.left} adet kaldı`}</b></li>`)
+    .join("");
+  const body = `<p style="margin:0 0 12px;line-height:1.6">Merhaba ${esc(name)}, bazı ürünlerinin stoğu azaldı:</p>
+  <ul style="margin:0 0 20px;padding-left:20px;line-height:1.6">${rows}</ul>
+  <p style="margin:0 0 20px;line-height:1.6">Elinde daha fazla varsa panelinde ürünün altındaki <b>“Stok güncelle”</b> butonuyla sayıyı artırabilirsin. Stok biterse müşteriler ürünü alamaz.</p>
+  ${button(`${siteUrl()}/panel?sekme=urunler`, "Stoğu güncelle")}`;
+  await getTransport().sendMail({ from: from(), to, subject: "Stoğun azalıyor", html: layout("Stoğun azalıyor", body) });
+}
+
 export async function sendSellerNewOrderEmail(to: string, name: string, o: IOrder, p: IOrderPart) {
   const pay =
     o.payment === "havale"

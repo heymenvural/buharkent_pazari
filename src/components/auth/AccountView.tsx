@@ -17,8 +17,8 @@ export default function AccountView({ name, email, role }: { name: string; email
 
   const cards: Card[] = [
     { icon: Package, title: "Siparişlerim", text: "Siparişlerini ve kargo durumlarını takip et.", href: "/hesabim/siparisler" },
-    { icon: MapPin, title: "Adreslerim", text: "Teslimat adreslerini kaydet, hızlı öde." },
-    { icon: Heart, title: "Favorilerim", text: "Beğendiğin ürün ve üreticiler." },
+    { icon: MapPin, title: "Adreslerim", text: "Teslimat adreslerini kaydet, hızlı öde.", href: "/hesabim/adreslerim" },
+    { icon: Heart, title: "Favorilerim", text: "Kalbe dokunduğun ürünler.", href: "/favorilerim" },
     ...(role !== "buyer" ? [{ icon: Store, title: "Üretici paneli", text: "Ürünlerini ve mağazanı yönet.", href: "/panel" }] : []),
     ...(role === "admin" ? [{ icon: ShieldCheck, title: "Yönetim paneli", text: "Başvurular, ürün onayı, siparişler ve bildirimler.", href: "/yonetim/basvurular" }] : []),
   ];
