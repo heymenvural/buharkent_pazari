@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useSession } from "next-auth/react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, ArrowLeft, Banknote, Landmark, Loader2, Lock, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Banknote, Landmark, Loader2, Lock, MapPin, ShieldCheck } from "lucide-react";
 import { useCart, selectTotal, type CartItem } from "@/store/cart";
 import { formatPrice, offers, sellers } from "@/lib/catalog";
 import { shippingForPart } from "@/lib/orders";
 import { createOrder } from "@/app/actions/order";
+import { getMyAddresses, type SavedAddress } from "@/app/actions/account";
 import Turnstile from "@/components/ui/Turnstile";
 import { checkoutSchema, type CheckoutInput } from "@/lib/validation/checkout";
 
@@ -93,6 +94,30 @@ export default function CheckoutForm() {
     setPrefilled(true);
     setForm((f) => ({ ...f, fullName: f.fullName || u.name || "", email: f.email || u.email || "" }));
   }
+
+  // Kayıtlı adresler: ilki boş forma otomatik yazılır, diğerleri tek dokunuşla seçilir
+  const [saved, setSaved] = useState<SavedAddress[]>([]);
+  const userId = session?.user?.id;
+  const fromSaved = (a: SavedAddress) => ({ fullName: a.fullName, phone: a.phone, city: a.city, district: a.district, address: a.address });
+  const picked = saved.find((a) => a.address === form.address && a.city === form.city && a.district === form.district)?.id;
+  const applyAddress = (a: SavedAddress) => {
+    setForm((f) => ({ ...f, ...fromSaved(a) }));
+    setErrors((e) => ({ ...e, fullName: undefined, phone: undefined, city: undefined, district: undefined, address: undefined }));
+  };
+  useEffect(() => {
+    if (!userId) return;
+    let live = true;
+    getMyAddresses()
+      .then((list) => {
+        if (!live || !list.length) return;
+        setSaved(list);
+        setForm((f) => (f.address || f.city || f.phone ? f : { ...f, ...fromSaved(list[0]) }));
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [userId]);
 
   // Ürünler üreticiye göre ayrı paketlenir; kargo ve ücretsiz kargo sınırı üretici bazında
   const groups = useMemo(() => {
@@ -219,6 +244,28 @@ export default function CheckoutForm() {
           </Card>
 
           <Card step="2" title="Teslimat adresi">
+            {saved.length > 0 && (
+              <div className="mb-5">
+                <p className="mb-2 text-sm font-medium text-ink">Kayıtlı adreslerin</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {saved.map((a) => (
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() => applyAddress(a)}
+                      aria-pressed={picked === a.id}
+                      className={`flex items-start gap-2 rounded-2xl border-2 p-3 text-left text-sm ${picked === a.id ? "border-olive-700 bg-olive-700/5" : "border-sand-300 hover:border-olive-500"}`}
+                    >
+                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-olive-700" />
+                      <span className="min-w-0">
+                        <b className="block text-ink">{a.district} / {a.city}</b>
+                        <span className="line-clamp-2 text-muted">{a.address}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="İl" error={errors.city}>
                 <input className={inputCls(errors.city)} value={form.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level1" maxLength={40} />

@@ -8,7 +8,7 @@ import { safeNext } from "@/lib/safeNext";
 export const metadata: Metadata = { title: "Giriş yap", robots: { index: false } };
 
 type Props = {
-  searchParams: Promise<{ next?: string | string[]; error?: string | string[]; tab?: string; verified?: string }>;
+  searchParams: Promise<{ next?: string | string[]; error?: string | string[]; tab?: string; verified?: string; reset?: string }>;
 };
 
 export default async function LoginPage({ searchParams }: Props) {
@@ -27,6 +27,7 @@ export default async function LoginPage({ searchParams }: Props) {
           initialError={error}
           initialTab={sp.tab === "uretici" ? "uretici" : "musteri"}
           verified={sp.verified === "1"}
+          reset={sp.reset === "1"}
         />
       </AuthShell>
     </main>

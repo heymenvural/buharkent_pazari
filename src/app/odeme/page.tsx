@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function CheckoutPage() {
   return (
-    <main className="px-5 pb-20 pt-28 md:px-8 md:pt-36">
+    <main className="px-5 pb-20 md:px-8 pt-page">
       <CheckoutForm />
     </main>
   );

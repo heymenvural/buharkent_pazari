@@ -64,5 +64,7 @@ export const sellerRegisterSchema = z
 
 export const verifySchema = z.object({ email, code: z.string().regex(/^\d{6}$/, "6 haneli kodu girin") });
 
+export const resetSchema = z.object({ email, code: z.string().regex(/^\d{6}$/, "6 haneli kodu girin"), password });
+
 export type RegisterInput = z.input<typeof registerSchema>;
 export type SellerRegisterInput = z.input<typeof sellerRegisterSchema>;

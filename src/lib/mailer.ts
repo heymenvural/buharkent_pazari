@@ -45,6 +45,19 @@ export async function sendVerificationEmail(to: string, name: string, code: stri
   });
 }
 
+export async function sendPasswordResetEmail(to: string, name: string, code: string) {
+  const body = `<p style="margin:0 0 20px;line-height:1.6">Merhaba ${esc(name)}, şifreni yenilemek için aşağıdaki kodu kullan:</p>
+  <div style="font-size:36px;letter-spacing:10px;font-weight:bold;color:#4a5627;background:#f3ebdd;border-radius:16px;padding:18px;text-align:center">${code}</div>
+  <p style="margin:20px 0 0;font-size:14px;color:#7a6f60">Kod 10 dakika geçerlidir. Şifre yenilemeyi sen istemediysen bu e-postayı dikkate alma; şifren değişmez.</p>`;
+  await getTransport().sendMail({
+    from: from(),
+    to,
+    subject: `Şifre yenileme kodun: ${code}`,
+    text: `Merhaba ${name}, Buharkent Pazarı şifre yenileme kodun: ${code} (10 dakika geçerlidir).`,
+    html: layout("Şifreni yenile", body),
+  });
+}
+
 export async function sendSellerReceivedEmail(to: string, name: string) {
   const body = `<p style="margin:0;line-height:1.6">Merhaba ${esc(name)}, üretici başvurunu aldık. Ekibimiz başvurunu inceleyip en kısa sürede seninle iletişime geçecek. Onaylandığında bu adrese bilgi göndereceğiz.</p>`;
   await getTransport().sendMail({ from: from(), to, subject: "Üretici başvurun alındı", html: layout("Başvurun alındı", body) });

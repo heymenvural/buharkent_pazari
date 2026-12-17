@@ -12,6 +12,7 @@ import { HUMAN_ERROR, verifyHuman } from "@/lib/turnstile";
 import { round2, shippingForPart, type PartStatus } from "@/lib/orders";
 import { lookupSchema, orderSchema } from "@/lib/validation/checkout";
 import { sendOrderPlacedEmail, sendSellerNewOrderEmail } from "@/lib/mailer";
+import { saveAddressFor } from "@/lib/addresses.server";
 import { Listing } from "@/models/Listing";
 import { productPhotos } from "@/lib/stockPhotos";
 import { returnStock, takeStock } from "@/lib/stock";
@@ -310,6 +311,11 @@ export async function createOrder(input: unknown): Promise<OrderResult> {
     }
 
     updateTag("catalog");
+
+    // Giriş yapmış müşterinin adresi "Adreslerim"e kaydedilir; bir sonraki siparişte tek dokunuşla doldurulur
+    if (session?.user?.id && isValidObjectId(session.user.id)) {
+      await saveAddressFor(session.user.id, form).catch((e) => console.error("address save error", e));
+    }
 
     // E-postalar siparişi bekletmez; hata olursa sipariş yine geçerli
     const sellerEmails = await User.find({ _id: trusted({ $in: sellerIds }) })

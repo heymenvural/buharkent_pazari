@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { connectDB } from "@/lib/db";
 import { User } from "@/models/User";
 import { SellerProfile } from "@/models/SellerProfile";
-import { registerSchema, sellerRegisterSchema, verifySchema } from "@/lib/validation/auth";
+import { registerSchema, resetSchema, sellerRegisterSchema, verifySchema } from "@/lib/validation/auth";
 import { rateLimit } from "@/lib/rateLimit";
 import { HUMAN_ERROR, verifyHuman } from "@/lib/turnstile";
 import { checkCode, issueCode } from "@/lib/verification";
@@ -165,6 +165,61 @@ export async function resendCode(rawEmail: unknown): Promise<FormResult> {
     return { ok: true };
   } catch (e) {
     console.error("resend error", e);
+    return failed;
+  }
+}
+/* ---------- Şifremi unuttum ---------- */
+export async function requestPasswordReset(rawEmail: unknown): Promise<FormResult> {
+  if (!(await rateLimit(`reset-req:${await clientIp()}`, 10, 60 * 60_000))) return tooMany;
+  const parsed = verifySchema.shape.email.safeParse(rawEmail);
+  if (!parsed.success) return { ok: false, errors: { email: "Geçerli bir e-posta girin." } };
+
+  try {
+    await connectDB();
+    const user = await User.findOne({ email: parsed.data });
+    // Hesabın var olup olmadığı belli edilmez; her durumda aynı cevap döner
+    if (user) {
+      const r = await issueCode(user._id, user.email, user.name, "reset");
+      if (!r.ok && r.wait) return { ok: false, wait: r.wait };
+    }
+    return { ok: true, email: parsed.data };
+  } catch (e) {
+    console.error("reset request error", e);
+    return failed;
+  }
+}
+
+export async function resetPassword(input: unknown): Promise<FormResult> {
+  const parsed = resetSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, errors: collect(parsed.error.issues) };
+  const { email, code, password } = parsed.data;
+  if (!(await rateLimit(`reset:${await clientIp()}:${email}`, 10, 15 * 60_000))) return tooMany;
+
+  try {
+    await connectDB();
+    const user = await User.findOne({ email });
+    if (!user) return { ok: false, errors: { code: "Kod hatalı veya süresi dolmuş." } };
+
+    const result = await checkCode(user._id, code, "reset");
+    if (result !== "ok") {
+      const msg = {
+        invalid: "Kod hatalı. Tekrar dene.",
+        expired: "Kodun süresi dolmuş. Yeni kod iste.",
+        locked: "Çok fazla hatalı deneme. Yeni kod iste.",
+      }[result];
+      return { ok: false, errors: { code: msg } };
+    }
+
+    await User.updateOne(
+      { _id: user._id },
+      {
+        $set: { passwordHash: await bcrypt.hash(password, 12), ...(user.emailVerified ? {} : { emailVerified: new Date() }) },
+        $addToSet: { providers: "credentials" },
+      }
+    );
+    return { ok: true, email };
+  } catch (e) {
+    console.error("reset error", e);
     return failed;
   }
 }

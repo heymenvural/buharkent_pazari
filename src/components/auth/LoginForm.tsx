@@ -60,11 +60,13 @@ export default function LoginForm({
   initialError,
   initialTab = "musteri",
   verified = false,
+  reset = false,
 }: {
   next: string;
   initialError?: string;
   initialTab?: Tab;
   verified?: boolean;
+  reset?: boolean;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>(initialTab);
@@ -104,6 +106,11 @@ export default function LoginForm({
         {verified && !error && (
           <motion.p initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="mb-5 flex items-center gap-2 rounded-2xl bg-olive-500/15 px-4 py-3 text-sm font-medium text-olive-700">
             <CheckCircle2 className="h-4 w-4 shrink-0" /> E-postan doğrulandı. Şimdi giriş yapabilirsin.
+          </motion.p>
+        )}
+        {reset && !verified && !error && (
+          <motion.p initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="mb-5 flex items-center gap-2 rounded-2xl bg-olive-500/15 px-4 py-3 text-sm font-medium text-olive-700">
+            <CheckCircle2 className="h-4 w-4 shrink-0" /> Şifren yenilendi. Yeni şifrenle giriş yapabilirsin.
           </motion.p>
         )}
         {error && (
@@ -152,6 +159,11 @@ export default function LoginForm({
             </button>
           </span>
         </label>
+        <p className="-mt-1 text-right">
+          <Link href={`/sifremi-unuttum${email ? `?email=${encodeURIComponent(email)}` : ""}`} className="text-sm font-semibold text-olive-700 hover:underline">
+            Şifremi unuttum
+          </Link>
+        </p>
         <button
           type="submit"
           disabled={loading}
