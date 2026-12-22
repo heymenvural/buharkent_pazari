@@ -4,6 +4,8 @@ import { sendBackInStockEmail } from "@/lib/mailer";
 import { Listing } from "@/models/Listing";
 import { Product } from "@/models/Product";
 import { StockAlert } from "@/models/StockAlert";
+import { returnStock } from "@/lib/stock";
+import type { Types } from "mongoose";
 
 /**
  * Stoğu 0'dan yukarı çıkan seçenekler için bekleyenlere e-posta gönderir.
@@ -31,4 +33,12 @@ export async function notifyBackInStock(listingId: string, before: Map<string, n
   } catch (e) {
     console.error("notifyBackInStock error", e);
   }
+}
+
+/** İptal edilen siparişin stoğunu geri verir; seçenek tükenmişse bekleyenlere haber gider */
+export async function returnStockAndNotify(listingId: Types.ObjectId | string, variantId: Types.ObjectId | string, qty: number) {
+  const before = await Listing.findOne({ _id: listingId, "variants._id": variantId }, { "variants.$": 1 }).lean();
+  await returnStock(listingId, variantId, qty);
+  const prev = before?.variants?.[0]?.stock;
+  if (prev === 0) await notifyBackInStock(String(listingId), new Map([[String(variantId), 0]]));
 }

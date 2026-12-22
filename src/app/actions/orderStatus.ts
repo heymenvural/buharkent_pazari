@@ -7,7 +7,7 @@ import { auth } from "@/auth";
 import { connectDB } from "@/lib/db";
 import { CARGO_COMPANIES, NEXT, type PartStatus } from "@/lib/orders";
 import { sendOrderStatusEmail } from "@/lib/mailer";
-import { returnStock } from "@/lib/stock";
+import { returnStockAndNotify } from "@/lib/stockAlerts.server";
 import { Order } from "@/models/Order";
 import { User } from "@/models/User";
 
@@ -56,7 +56,7 @@ export async function updatePartStatus(input: unknown): Promise<Result> {
     part.cancelReason = d.reason;
     // Stok iadesi
     for (const it of part.items) {
-      await returnStock(it.listing, it.variantId, it.qty);
+      await returnStockAndNotify(it.listing, it.variantId, it.qty);
     }
     updateTag("catalog");
   }

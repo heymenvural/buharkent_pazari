@@ -3,7 +3,7 @@ import { trusted } from "mongoose";
 import { revalidateTag } from "next/cache";
 import { connectDB } from "@/lib/db";
 import { PAYMENT_DAYS } from "@/lib/orders";
-import { returnStock } from "@/lib/stock";
+import { returnStockAndNotify } from "@/lib/stockAlerts.server";
 import { sendOrderStatusEmail } from "@/lib/mailer";
 import { Order } from "@/models/Order";
 
@@ -34,7 +34,7 @@ export async function GET(req: Request) {
   for (const order of orders) {
     const changed = order.parts.filter((p) => p.status === "pending_payment");
     for (const part of changed) {
-      for (const it of part.items) await returnStock(it.listing, it.variantId, it.qty);
+      for (const it of part.items) await returnStockAndNotify(it.listing, it.variantId, it.qty);
       part.status = "cancelled";
       part.cancelReason = `${PAYMENT_DAYS} gün içinde ödeme yapılmadığı için otomatik iptal edildi.`;
       part.history.push({ status: "cancelled", at: new Date(), by: "system", note: part.cancelReason });

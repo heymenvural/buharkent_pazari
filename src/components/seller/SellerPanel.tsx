@@ -13,6 +13,7 @@ import { signOut } from "next-auth/react";
 import { setListingActive, setVariantStock, updateShop } from "@/app/actions/seller";
 import { replyToReview } from "@/app/actions/review";
 import HelpButton from "@/components/seller/HelpButton";
+import ShareButton from "@/components/shop/ShareButton";
 import { formatPrice } from "@/lib/catalog";
 import { SingleImage } from "@/components/seller/ImageUploader";
 import SellerOrders from "@/components/orders/SellerOrders";
@@ -522,6 +523,15 @@ export default function SellerPanel({ listings, shop, orders, stats, reviews }: 
             <Link href={`/uretici/${shop.slug}`} target="_blank" className="flex items-center gap-1.5 rounded-full border-2 border-olive-700 px-4 py-2 text-sm font-semibold text-olive-700">
               <ExternalLink className="h-4 w-4" /> Mağazamı gör
             </Link>
+          )}
+          {shop.slug && (
+            <ShareButton
+              path={`/uretici/${shop.slug}`}
+              title={shop.shopName}
+              text={`${shop.shopName} - Buharkent Pazarı'ndaki mağazam. Ürünlerime buradan göz atabilirsiniz:`}
+              label="Mağazamı paylaş"
+              className="rounded-full bg-olive-700/10 px-4 py-2 hover:bg-olive-700/15"
+            />
           )}
           <Link href="/basvurum" className="flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-olive-900 hover:bg-cream-200">
             <FileCheck2 className="h-4 w-4" /> Belgelerim

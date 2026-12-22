@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import FavoriteButton from "@/components/shop/FavoriteButton";
 import StockAlertForm from "@/components/shop/StockAlertForm";
+import ShareButton from "@/components/shop/ShareButton";
 import { useCart } from "@/store/cart";
 import { flyToCart } from "@/lib/flyToCart";
 import { toCartItem } from "@/lib/cartLine";
@@ -144,7 +145,16 @@ export default function ProductDetail({ slug, initialSeller, reviews: allReviews
           )}
           <div className="mt-3 flex items-start justify-between gap-3">
             <h1 className="text-3xl leading-tight text-olive-900 md:text-5xl">{product.name}</h1>
-            <FavoriteButton productId={product.id} name={product.name} className="mt-1 h-11 w-11 shrink-0 rounded-full border border-sand-300 bg-cream-50 hover:border-olive-500" />
+            <div className="mt-1 flex shrink-0 gap-2">
+              <ShareButton
+                path={`/urun/${product.slug}`}
+                title={product.name}
+                text={`${product.name} - Buharkent Pazarı`}
+                label=""
+                className="h-11 w-11 rounded-full border border-sand-300 bg-cream-50 hover:border-olive-500"
+              />
+              <FavoriteButton productId={product.id} name={product.name} className="h-11 w-11 rounded-full border border-sand-300 bg-cream-50 hover:border-olive-500" />
+            </div>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
             <span className="flex items-center gap-1.5">

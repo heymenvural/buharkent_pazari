@@ -14,7 +14,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   await ensureCatalog();
   const s = getSellerBySlug(slug);
-  return s ? { title: s.name, description: s.tagline } : { title: "Üretici bulunamadı" };
+  if (!s) return { title: "Üretici bulunamadı" };
+  const image = s.cover || s.avatar;
+  return {
+    title: s.name,
+    description: s.tagline,
+    alternates: { canonical: `/uretici/${s.slug}` },
+    openGraph: {
+      title: `${s.name} | Buharkent Pazarı`,
+      description: s.tagline,
+      url: `/uretici/${s.slug}`,
+      type: "website",
+      locale: "tr_TR",
+      siteName: "Buharkent Pazarı",
+      images: [image ? { url: image, alt: s.name } : { url: "/og.jpg", width: 1200, height: 630, alt: "Buharkent Pazarı" }],
+    },
+  };
 }
 
 export default async function SellerPage({ params }: Props) {

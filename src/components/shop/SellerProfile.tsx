@@ -1,5 +1,6 @@
 "use client";
 
+import ShareButton from "@/components/shop/ShareButton";
 import ProductImage from "@/components/shop/ProductImage";
 import Image from "next/image";
 import AskSeller from "@/components/shop/AskSeller";
@@ -68,7 +69,16 @@ export default function SellerProfile({ slug, reviews: allReviews = [] }: { slug
               <span className="flex items-center gap-1.5 font-semibold text-olive-700"><Truck className="h-4 w-4" /> {formatPrice(seller.freeShippingOver)} üzeri kargo ücretsiz</span>
             )}
           </div>
-          <AskSeller number={seller.whatsapp} sellerName={seller.name} className="mt-5" />
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <AskSeller number={seller.whatsapp} sellerName={seller.name} />
+            <ShareButton
+              path={`/uretici/${seller.slug}`}
+              title={seller.name}
+              text={`${seller.name} - Buharkent Pazarı'ndaki mağazası`}
+              label="Mağazayı paylaş"
+              className="min-h-[44px] rounded-full border border-sand-400 bg-cream-50 px-4 hover:border-olive-500"
+            />
+          </div>
         </div>
       </div>
 

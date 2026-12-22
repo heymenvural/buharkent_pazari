@@ -15,7 +15,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   await ensureCatalog();
   const p = getProduct(slug);
   if (!p) return { title: "Ürün bulunamadı" };
-  return { title: p.name, description: p.description };
+  // WhatsApp, Facebook vb. paylaşımlarda ürün fotoğrafı ve açıklaması görünsün
+  const image = p.images?.[0];
+  return {
+    title: p.name,
+    description: p.description,
+    alternates: { canonical: `/urun/${p.slug}` },
+    openGraph: {
+      title: `${p.name} | Buharkent Pazarı`,
+      description: p.description,
+      url: `/urun/${p.slug}`,
+      type: "website",
+      locale: "tr_TR",
+      siteName: "Buharkent Pazarı",
+      images: [image ? { url: image, alt: p.name } : { url: "/og.jpg", width: 1200, height: 630, alt: "Buharkent Pazarı" }],
+    },
+  };
 }
 
 export default async function ProductPage({ params, searchParams }: Props) {
