@@ -14,7 +14,6 @@ import { getMyAddresses, type SavedAddress } from "@/app/actions/account";
 import Turnstile from "@/components/ui/Turnstile";
 import { checkoutSchema, type CheckoutInput } from "@/lib/validation/checkout";
 
-const ease = [0.76, 0, 0.24, 1] as const;
 
 const initial: CheckoutInput = {
   fullName: "",
@@ -54,18 +53,13 @@ const inputCls = (err?: string) =>
 
 function Card({ title, step, children }: { title: string; step: string; children: React.ReactNode }) {
   return (
-    <motion.section
-      className="rounded-[1.75rem] bg-cream-50 p-5 shadow-soft md:p-7"
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease }}
-    >
+    <section className="anim-pop rounded-[1.75rem] bg-cream-50 p-5 shadow-soft md:p-7">
       <h2 className="flex items-center gap-3 text-xl text-olive-900 md:text-2xl">
         <span className="grid h-8 w-8 place-items-center rounded-full bg-olive-700 font-sans text-sm font-bold text-cream-50">{step}</span>
         {title}
       </h2>
       <div className="mt-5">{children}</div>
-    </motion.section>
+    </section>
   );
 }
 
@@ -343,12 +337,7 @@ export default function CheckoutForm() {
         </form>
 
         <aside className="lg:sticky lg:top-sticky lg:self-start">
-          <motion.div
-            className="rounded-[1.75rem] border border-sand-300 bg-cream-50 p-5 text-ink md:p-7"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15, duration: 0.7, ease }}
-          >
+          <div className="anim-pop rounded-[1.75rem] border border-sand-300 bg-cream-50 p-5 text-ink md:p-7">
             <h2 className="text-2xl">Sipariş özeti</h2>
 
             <div className="mt-5 space-y-4">
@@ -405,7 +394,7 @@ export default function CheckoutForm() {
             <p className="mt-3 flex items-center justify-center gap-2 text-xs text-muted">
               <ShieldCheck className="h-4 w-4" /> Bilgilerin güvenle korunur
             </p>
-          </motion.div>
+          </div>
         </aside>
       </div>
     </div>

@@ -1,32 +1,20 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Check, Droplets, Hexagon, Nut } from "lucide-react";
 
-const ease = [0.76, 0, 0.24, 1] as const;
 
 export default function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
-    <motion.div
-      className="mx-auto grid max-w-6xl overflow-hidden rounded-[2rem] bg-cream-50 shadow-soft lg:grid-cols-2"
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease }}
-    >
+    <div className="anim-pop mx-auto grid max-w-6xl overflow-hidden rounded-[2rem] bg-cream-50 shadow-soft lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-olive-900 p-12 text-cream-50 lg:flex lg:flex-col lg:justify-between">
         {[
-          { Icon: Nut, cls: "right-10 top-10 h-28 w-28", d: 0 },
-          { Icon: Droplets, cls: "right-36 top-40 h-16 w-16", d: 1 },
-          { Icon: Hexagon, cls: "bottom-16 right-14 h-24 w-24", d: 2 },
-        ].map(({ Icon, cls, d }, i) => (
-          <motion.span
-            key={i}
-            className={`absolute text-cream-50/15 ${cls}`}
-            animate={{ y: [0, -14, 0], rotate: [-6, 6, -6] }}
-            transition={{ duration: 6 + d, repeat: Infinity, ease: "easeInOut" }}
-          >
+          { Icon: Nut, cls: "right-10 top-10 h-28 w-28" },
+          { Icon: Droplets, cls: "right-36 top-40 h-16 w-16" },
+          { Icon: Hexagon, cls: "bottom-16 right-14 h-24 w-24" },
+        ].map(({ Icon, cls }, i) => (
+          <span key={i} aria-hidden className={`absolute text-cream-50/15 ${cls}`}>
             <Icon className="h-full w-full" strokeWidth={1} />
-          </motion.span>
+          </span>
         ))}
         <span className="font-display text-2xl">
           Buharkent<span className="text-terra-500">.</span>
@@ -54,6 +42,6 @@ export default function AuthShell({ title, subtitle, children }: { title: string
         <p className="mt-2 text-muted">{subtitle}</p>
         <div className="mt-8">{children}</div>
       </div>
-    </motion.div>
+    </div>
   );
 }

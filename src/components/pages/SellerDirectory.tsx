@@ -70,7 +70,7 @@ export default function SellerDirectory() {
             <motion.div
               key={s.id}
               layout
-              initial={{ opacity: 0, y: 30 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92 }}
               transition={{ delay: (i % 3) * 0.06, duration: 0.5, ease }}

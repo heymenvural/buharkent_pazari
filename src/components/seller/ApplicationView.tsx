@@ -101,7 +101,7 @@ export default function ApplicationView({ data }: { data: ApplicationData }) {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <motion.div className={`flex flex-col gap-4 rounded-[2rem] p-6 md:flex-row md:items-center md:p-8 ${banner.cls}`} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
+      <div className={`anim-pop flex flex-col gap-4 rounded-[2rem] p-6 md:flex-row md:items-center md:p-8 ${banner.cls}`}>
         <BannerIcon className="h-10 w-10 shrink-0" />
         <div className="flex-1">
           <p className="text-sm opacity-80">Merhaba {data.name}</p>
@@ -113,7 +113,7 @@ export default function ApplicationView({ data }: { data: ApplicationData }) {
             Üretici paneline git
           </Link>
         )}
-      </motion.div>
+      </div>
 
       {/* Belgeler */}
       <section className="rounded-[2rem] bg-cream-50 p-5 shadow-soft md:p-8">

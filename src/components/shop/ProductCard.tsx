@@ -75,7 +75,7 @@ export default function ProductCard({ product }: { product: CatalogProduct }) {
           <span>
             {info.oldPrice && <span className="block text-sm text-muted line-through">{formatPrice(info.oldPrice)}</span>}
             <span className="text-lg font-bold text-olive-900">{formatPrice(info.min)}</span>
-            {info.sellerCount > 1 && <span className="ml-1 text-sm text-muted">&apos;den</span>}
+            {info.sellerCount > 1 && <span className="text-sm text-muted">&apos;den</span>}
           </span>
           <button
             onClick={() => {

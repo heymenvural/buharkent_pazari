@@ -60,19 +60,12 @@ export default function Faq() {
           {faqs.map((f, i) => {
             const active = open === i;
             return (
-              <motion.div
-                key={f.q}
-                className="border-b border-sand-300"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.06, duration: 0.6 }}
-              >
+              <div key={f.q} className="border-b border-sand-300">
                 <button
                   onClick={() => setOpen(active ? null : i)}
                   className="flex w-full items-center justify-between gap-4 py-5 text-left md:py-6"
                 >
-                  <span className={`font-display text-lg transition-colors md:text-2xl ${active ? "text-terra-500" : "text-olive-900"}`}>
+                  <span className={`font-display text-lg transition-colors md:text-2xl ${active ? "text-olive-700" : "text-olive-900"}`}>
                     {f.q}
                   </span>
                   <motion.span
@@ -98,7 +91,7 @@ export default function Faq() {
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </motion.div>
+              </div>
             );
           })}
         </div>

@@ -165,19 +165,12 @@ export default function SellerGuide() {
             { icon: BadgeCheck, title: "Dernek onaylar", text: "Ekibimiz belgelerini kontrol eder, seni arar." },
             { icon: PackageCheck, title: "Satışa başla", text: "Ürünlerini ekle, siparişlerini al." },
           ].map(({ icon: I, title, text }, i) => (
-            <motion.div
-              key={title}
-              className="rounded-[1.75rem] bg-cream-50 p-6 shadow-soft"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.08 }}
-            >
+            <div key={title} className="rounded-[1.75rem] bg-cream-50 p-6 shadow-soft">
               <span className="font-display text-5xl text-terra-500">{i + 1}</span>
               <I className="mt-3 h-7 w-7 text-olive-700" />
               <h3 className="mt-3 text-2xl text-olive-900">{title}</h3>
               <p className="mt-1 text-muted">{text}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </section>
@@ -341,7 +334,7 @@ export default function SellerGuide() {
           <Wallet className="h-8 w-8 text-sand-300" />
           <h2 className="mt-4 text-3xl">Paran nasıl gelir?</h2>
           <ul className="mt-5 space-y-3 text-cream-50/85">
-            <li className="flex gap-3"><Check className="mt-1 h-5 w-5 shrink-0 text-sand-300" /> Müşteri ödemeyi <b>doğrudan senin IBAN&apos;ına</b> yapar veya kapıda öder.</li>
+            <li className="flex gap-3"><Check className="mt-1 h-5 w-5 shrink-0 text-sand-300" /> <span>Müşteri ödemeyi <b>doğrudan senin IBAN&apos;ına</b> yapar veya kapıda öder.</span></li>
             <li className="flex gap-3"><Check className="mt-1 h-5 w-5 shrink-0 text-sand-300" /> Dernek hiçbir şekilde para almaz, komisyon kesmez.</li>
             <li className="flex gap-3"><Check className="mt-1 h-5 w-5 shrink-0 text-sand-300" /> Fiyatını ve kargo ücretini sen belirlersin.</li>
           </ul>
@@ -350,7 +343,7 @@ export default function SellerGuide() {
           <Building2 className="h-8 w-8 text-olive-700" />
           <h2 className="mt-4 text-3xl text-olive-900">Senin sorumlulukların</h2>
           <ul className="mt-5 space-y-3 text-ink/80">
-            <li className="flex gap-3"><Check className="mt-1 h-5 w-5 shrink-0 text-olive-700" /> Sadece <b>kendi ürettiğin</b> ürünleri satmak.</li>
+            <li className="flex gap-3"><Check className="mt-1 h-5 w-5 shrink-0 text-olive-700" /> <span>Sadece <b>kendi ürettiğin</b> ürünleri satmak.</span></li>
             <li className="flex gap-3"><Truck className="mt-1 h-5 w-5 shrink-0 text-olive-700" /> Siparişi söz verdiğin sürede kargoya vermek.</li>
             <li className="flex gap-3"><Check className="mt-1 h-5 w-5 shrink-0 text-olive-700" /> Müşterinin 14 günlük cayma hakkına uymak (taze ve çabuk bozulan ürünler hariç).</li>
             <li className="flex gap-3"><Check className="mt-1 h-5 w-5 shrink-0 text-olive-700" /> Vergi ve gıda kurallarına uymak; belgelerini güncel tutmak.</li>

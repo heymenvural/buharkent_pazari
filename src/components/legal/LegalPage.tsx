@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 import { FileText } from "lucide-react";
 import { legalLinks, LEGAL_UPDATED } from "@/lib/legal";
 
-const ease = [0.76, 0, 0.24, 1] as const;
 
 export type Block = string | { list: string[] };
 export type Section = { id: string; title: string; blocks: Block[] };
@@ -44,12 +43,12 @@ export default function LegalPage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }}>
+      <div className="anim-pop">
         <span className="text-xs font-semibold text-olive-700">Yasal</span>
         <h1 className="mt-3 text-4xl leading-tight text-olive-900 md:text-6xl">{title}</h1>
         <p className="mt-3 text-sm text-muted">Son güncelleme: {LEGAL_UPDATED}</p>
         <p className="mt-5 max-w-3xl leading-relaxed text-ink/80">{intro}</p>
-      </motion.div>
+      </div>
 
       <div className="-mx-4 mt-8 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
         {legalLinks.map((l) => (
