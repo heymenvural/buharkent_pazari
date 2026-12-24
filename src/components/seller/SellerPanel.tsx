@@ -14,6 +14,7 @@ import { setListingActive, setVariantStock, updateShop } from "@/app/actions/sel
 import { replyToReview } from "@/app/actions/review";
 import HelpButton from "@/components/seller/HelpButton";
 import ShareButton from "@/components/shop/ShareButton";
+import PushToggle from "@/components/seller/PushToggle";
 import { formatPrice } from "@/lib/catalog";
 import { SingleImage } from "@/components/seller/ImageUploader";
 import SellerOrders from "@/components/orders/SellerOrders";
@@ -548,6 +549,8 @@ export default function SellerPanel({ listings, shop, orders, stats, reviews }: 
           {savedStatus === "pending" ? "Ürünün kaydedildi. Ekibimiz kontrol edip onayladıktan sonra sitede görünecek." : "Ürünün kaydedildi ve sitede yayında (en geç 1 dakika içinde görünür)."}
         </motion.p>
       )}
+
+      <PushToggle />
 
       <TodoList orders={orders} listings={listings} shop={shop} unanswered={reviews.filter((r) => !r.reply).length} onGo={(t) => { setTab(t); document.getElementById("panel-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
 

@@ -13,6 +13,7 @@ import { LOW_STOCK, round2, shippingForPart, type PartStatus } from "@/lib/order
 import { lookupSchema, orderSchema } from "@/lib/validation/checkout";
 import { sendLowStockEmail, sendOrderPlacedEmail, sendSellerNewOrderEmail } from "@/lib/mailer";
 import { saveAddressFor } from "@/lib/addresses.server";
+import { sendPushToUser } from "@/lib/push.server";
 import { Listing } from "@/models/Listing";
 import { productPhotos } from "@/lib/stockPhotos";
 import { returnStock, takeStock } from "@/lib/stock";
@@ -344,6 +345,17 @@ export async function createOrder(input: unknown): Promise<OrderResult> {
         return u
           ? sendSellerNewOrderEmail(u.email, u.name, order, p)
           : Promise.resolve();
+      }),
+      // Üreticinin telefonuna anında bildirim
+      ...order.parts.map((p) => {
+        const n = p.items.reduce((a, it) => a + it.qty, 0);
+        const what = p.items.length === 1 ? p.items[0].name : `${n} ürün`;
+        return sendPushToUser(p.seller, {
+          title: "🛒 Yeni sipariş geldi!",
+          body: `${order.customer.name.split(" ")[0]} · ${what} · ₺${(p.subtotal + p.shipping).toLocaleString("tr-TR")}`,
+          url: "/panel?sekme=siparisler",
+          tag: `order-${order.orderNo}`,
+        });
       }),
     ]).then((r) =>
       r.forEach(
